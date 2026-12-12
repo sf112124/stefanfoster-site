@@ -39,7 +39,7 @@ LIST.forEach((p) => {
     if (m.type === "video") { x.loop = url(fs, m.loop); x.film = url(fs, m.full || m.loop); }
     p.pieces.push(x);
   });
-  const CV = { "ai-experiments": ["cover-read.mp4", "cover-read.webp"] }[p.slug] || ["cover.mp4", "cover.webp"];
+  const CV = { "ai-experiments": ["cover-read2.mp4", "cover-read2.webp"] }[p.slug] || ["cover.mp4", "cover.webp"];
   if (HI.includes(p.slug)) p.cover = { v: url(p.slug, CV[0]), i: url(p.slug, CV[1]), a: 16 / 9 };
   else if (p.slug === "les-benjamins") p.cover = { v: "media/les-benjamins/banner.mp4", i: "media/les-benjamins/banner-poster.jpg", a: 16 / 9 };
   else if (STILL[p.slug]) p.cover = { i: STILL[p.slug], a: 16 / 9 };
