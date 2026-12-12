@@ -157,7 +157,7 @@ function renderProject(p) {
           </section>`;
       }
       const it = s.items[0];
-      const strip = s.extra ? `<div class="stills">${s.extra.map((x) => `<figure class="pc still k-img" data-k="${x.k}"><span class="pm"><img src="${x.smu}" alt="" loading="lazy" decoding="async"></span></figure>`).join("")}</div>` : "";
+      const strip = s.extra ? `<div class="stills" style="--c:${s.extra.length <= 8 ? 8 : Math.ceil(s.extra.length / 2)}">${s.extra.map((x) => `<figure class="pc still k-img" data-k="${x.k}" style="--ar:${x.w && x.h ? (x.w / x.h).toFixed(4) : "1.7778"}"><span class="pm"><img src="${x.smu}" alt="" loading="lazy" decoding="async"></span></figure>`).join("")}</div>` : "";
       return `<section class="scr one${portrait(it) ? " tall" : ""}" data-n="${k + 1}">${ch(k)}${piece(it)}${slate(p, s, it, total)}${strip}</section>`;
     }).join("");
   }
