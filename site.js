@@ -39,7 +39,8 @@ LIST.forEach((p) => {
     if (m.type === "video") { x.loop = url(fs, m.loop); x.film = url(fs, m.full || m.loop); }
     p.pieces.push(x);
   });
-  if (HI.includes(p.slug)) p.cover = { v: url(p.slug, "cover.mp4"), i: url(p.slug, "cover.webp"), a: 16 / 9 };
+  const CV = { "ai-experiments": ["cover-read.mp4", "cover-read.webp"] }[p.slug] || ["cover.mp4", "cover.webp"];
+  if (HI.includes(p.slug)) p.cover = { v: url(p.slug, CV[0]), i: url(p.slug, CV[1]), a: 16 / 9 };
   else if (p.slug === "les-benjamins") p.cover = { v: "media/les-benjamins/banner.mp4", i: "media/les-benjamins/banner-poster.jpg", a: 16 / 9 };
   else if (STILL[p.slug]) p.cover = { i: STILL[p.slug], a: 16 / 9 };
   else { const c = p.pieces.find((x) => x.loop) || p.pieces[0]; if (c) p.cover = { v: c.loop, i: c.still, a: c.w / c.h }; }
@@ -218,7 +219,8 @@ function wire(p) {
   fitStills(); vtMeasure();
 }
 // a strip of stills runs exactly as wide as the film above it
-function fitStills() { $$(".stills", view).forEach((st) => { const f = $(".pc:not(.still)", st.parentElement); if (f && innerWidth > 820) st.style.width = f.offsetWidth + "px"; else st.style.width = ""; }); }
+// stills run the full width of the screen, edge margin to edge margin
+function fitStills() {}
 addEventListener("resize", () => { if (!view.hidden) fitStills(); });
 
 // ---------- the theatre: click a piece and it lifts out of the page, the page dims behind it. In a series, the
