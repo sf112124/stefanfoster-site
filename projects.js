@@ -17,6 +17,8 @@ export const PROJECTS = [
       { strip: "av-06.webp", sm: "av-06-sm.webp", w: 1920, h: 1080 },
       { strip: "av-07.webp", sm: "av-07-sm.webp", w: 1920, h: 1080 },
       { strip: "av-08.webp", sm: "av-08-sm.webp", w: 1920, h: 1080 },
+      { head: "Read" },
+      { file: "read.mov" },
       { head: "Tough Love" },
       { file: "tough-love.mov" },
       { strip: "tl-01.webp", sm: "tl-01-sm.webp", w: 1920, h: 1080 },
