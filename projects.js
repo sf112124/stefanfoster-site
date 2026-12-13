@@ -35,7 +35,7 @@ export const PROJECTS = [
   },
   {
     slug: "tough-love", title: "Tough Love", client: "Short film", kind: "Short film", media: "ai-experiments", year: 2026,
-    blurb: "A London love story about a man who’d tear up the whole street for her.",
+    blurb: "Toxic love can be the deepest form of love.",
     items: [
       { file: "tough-love.mov" },
       { strip: "tl-01.webp", sm: "tl-01-sm.webp", w: 1920, h: 1080 },
