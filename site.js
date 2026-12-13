@@ -173,7 +173,7 @@ function renderProject(p) {
           </section>`;
       }
       const it = s.items[0];
-      const strip = s.extra ? `<div class="stills" style="--c:${s.extra.length <= 8 ? 8 : Math.ceil(s.extra.length / 2)}">${s.extra.map((x) => `<figure class="pc still k-img" data-k="${x.k}" style="--ar:${x.w && x.h ? (x.w / x.h).toFixed(4) : "1.7778"}"><span class="pm"><img src="${x.smu}" alt="" loading="lazy" decoding="async"></span></figure>`).join("")}</div>` : "";
+      const strip = s.extra ? `<div class="stills" style="--c:${Math.max(8, s.extra.length)}">${s.extra.map((x) => `<figure class="pc still k-img" data-k="${x.k}" style="--ar:${x.w && x.h ? (x.w / x.h).toFixed(4) : "1.7778"}"><span class="pm"><img src="${x.smu}" alt="" loading="lazy" decoding="async"></span></figure>`).join("")}</div>` : "";
       return `<section class="scr one${portrait(it) ? " tall" : ""}" data-n="${k + 1}">${ch(k)}${piece(it)}${slate(p, s, it, total)}${strip}</section>`;
     }).join("");
   }
@@ -248,7 +248,8 @@ pl.innerHTML = `<div class="pl-bg"></div><div class="pl-rail"></div>
 document.body.appendChild(pl);
 const thRail = $(".pl-rail", pl); let plP = null, thS = [], thI = 0, plV = null, thIdle = 0, thEls = [], thOrigin = null;
 // the series: the other pieces in the same section (or the same run of phone films)
-const seriesOf = (p, it) => p.pieces.filter((x) => !x.play && x.sec === it.sec);
+// a film opens on its own (or with its sister films); its stills page through together, separately
+const seriesOf = (p, it) => p.pieces.filter((x) => !x.play && x.sec === it.sec && !!x.strip === !!it.strip);
 // where each piece sits: the current one as big as the screen allows, its neighbours smaller at the sides
 function thBox(it) { const W = innerWidth, H = innerHeight, a = it.w / it.h, mw = W * (thS.length > 1 ? .8 : .95), mh = H - 150; let w = mw, h = w / a; if (h > mh) { h = mh; w = h * a; } return { w, h }; }
 function thPlace(animate = true) {
