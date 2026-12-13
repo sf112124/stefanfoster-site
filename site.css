@@ -227,8 +227,9 @@ html.crawling,html.crawling *{cursor:auto!important}
 
 /* ---------- index layouts: B is the director's index (lower left, film bright), A is the centred list ---------- */
 .list li.ar{margin-top:18px;pointer-events:auto}
-.list .arch{pointer-events:auto;display:block;padding:6px var(--s1);font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#fff;transition:opacity var(--t) var(--ease)}
-.list .arch:hover{opacity:.55}
+.list .arch{pointer-events:auto;display:block;padding:6px var(--s1);font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#fff;transform-origin:50% 55%;transition:transform .35s var(--ease),font-weight .2s,letter-spacing .35s var(--ease)}
+.list .arch::after{content:" ↗";letter-spacing:0}
+.list .arch:hover,.list .arch:focus-visible{transform:scale(1.28);font-weight:560;outline:none}
 body.home-b .list .arch{padding-left:34px}
 body.home-a{--bri:.5}
 body.home-b{--bri:.8}
