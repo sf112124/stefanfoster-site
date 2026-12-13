@@ -287,7 +287,7 @@ function thShow() {
   pl.classList.toggle("img", kindOf(it) === "img"); pl.classList.toggle("yt", kindOf(it) === "yt");
   if (it.yt && !$("iframe", el)) el.insertAdjacentHTML("beforeend", `<iframe src="https://www.youtube-nocookie.com/embed/${it.yt.id}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`);
   if (it.film) { let v = $("video", el); if (!v) { v = document.createElement("video"); v.src = it.film; v.playsInline = true; v.autoplay = true; el.appendChild(v); }
-    plV = v; v.onplay = v.onpause = thUi; v.onended = () => { thUi(); endCard(it); }; v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); thUi(); }); }
+    plV = v; v.onplay = v.onpause = thUi; v.onended = () => { thUi(); v.classList.add("gone"); endCard(it); }; v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); thUi(); }); }
   $(".pl-t", pl).innerHTML = `<span>${esc(it.sec?.head && it.sec.head !== plP.title ? it.sec.head : plP.title)}</span>${it.caption ? `<span class="dim">${esc(it.caption)}</span>` : ""}`;
   $(".pl-n", pl).textContent = thS.length > 1 ? `${pad(thI + 1)} / ${pad(thS.length)}` : "";
   pl.classList.toggle("at-start", thI === 0); pl.classList.toggle("at-end", thI === thS.length - 1);
@@ -303,9 +303,9 @@ function endCard(it) {
     const d = document.createElement("div"); d.className = "pl-end";
     d.innerHTML = `<button type="button" class="re">Replay</button>${nx ? `<a href="${hrefOf(nx)}" class="nf"><span class="dim">Next ${nx.kind === "Short film" ? "film" : ""}</span> ${esc(nx.title)} →</a>` : ""}`;
     pl.appendChild(d); requestAnimationFrame(() => d.classList.add("on"));
-    $(".re", d).onclick = () => { d.remove(); plV.currentTime = 0; plV.play(); };
+    $(".re", d).onclick = () => { d.remove(); plV.classList.remove("gone"); plV.currentTime = 0; plV.play(); };
     const a = $(".nf", d); if (a) a.onclick = (e) => { e.preventDefault(); d.remove(); plHide(); setTimeout(() => go(hrefOf(nx)), 450); };
-  }, 1600);
+  }, 900);
 }
 function thStep(d) { const n = Math.max(0, Math.min(thS.length - 1, thI + d)); if (n === thI) return; thI = n; thPlace(true); thShow(); }
 function thUi() { if (!plV) return; $(".pl-pp", pl).textContent = plV.paused ? "Play" : "Pause"; $(".pl-snd", pl).textContent = plV.muted ? "Sound off" : "Sound on"; }

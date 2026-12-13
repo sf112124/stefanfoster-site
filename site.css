@@ -311,7 +311,8 @@ body:not(.viewing) .dim{color:#fff}
 .pm video.pv.in{opacity:1}
 
 /* the end of a film: replay, or on to the next one */
-.pl-end{position:absolute;z-index:6;left:50%;bottom:calc(var(--gut) + 64px);translate:-50% 0;display:flex;gap:28px;padding:6px 18px;background:rgba(0,0,0,.5);backdrop-filter:blur(10px);align-items:center;opacity:0;transition:opacity .6s var(--ease);font-size:11px;letter-spacing:.17em;text-transform:uppercase}
+.pl-end{position:absolute;z-index:6;left:50%;top:50%;translate:-50% -50%;display:flex;gap:36px;align-items:center;opacity:0;transition:opacity .6s var(--ease);font-size:11px;letter-spacing:.17em;text-transform:uppercase}
+.pl video.gone{opacity:0;transition:opacity .7s var(--ease)}
 .pl-end.on{opacity:1}
 .pl-end .re,.pl-end .nf{color:#fff;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.5)}
 .pl-end .re:hover,.pl-end .nf:hover{border-color:#fff}
