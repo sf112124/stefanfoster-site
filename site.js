@@ -126,7 +126,7 @@ function screens(p) {
   p.pieces.forEach((it) => {
     // stills from a film ride along under it as a strip
     if (it.strip) { const last = out[out.length - 1]; if (last) (last.extra ||= []).push(it); return; }
-    const together = it.sec?.thumbs || (portrait(it) && (it.sec?.carousel || p.pieces.filter((q) => q.sec === it.sec && portrait(q)).length > 1));
+    const together = it.sec?.thumbs || it.sec?.row || (portrait(it) && (it.sec?.carousel || p.pieces.filter((q) => q.sec === it.sec && portrait(q)).length > 1));
     if (together && run && run.sec === it.sec) { run.items.push(it); return; }
     run = together ? { sec: it.sec, items: [it], row: true, thumbs: !!it.sec?.thumbs, strip: !it.sec?.thumbs && (it.sec?.carousel || false) } : null;
     out.push(run || { sec: it.sec, items: [it] });
