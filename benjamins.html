@@ -601,6 +601,8 @@ $("#strip").addEventListener("click", (e) => { const b = e.target.closest("butto
 $(".x", lb).onclick = lbClose; $(".p", lb).onclick = () => show(gi - 1); $(".n", lb).onclick = () => show(gi + 1);
 lb.addEventListener("click", (e) => { if (e.target === lb) lbClose(); });
 addEventListener("keydown", (e) => { if (!lb.classList.contains("on")) return; if (e.key === "Escape") lbClose(); if (e.key === "ArrowLeft") show(gi - 1); if (e.key === "ArrowRight") show(gi + 1); });
+// Esc with nothing open goes back to the index
+addEventListener("keydown", (e) => { if (e.key !== "Escape" || lb.classList.contains("on") || document.fullscreenElement || e.defaultPrevented) return; location.href = "/"; });
 { let x0 = null; lb.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true }); lb.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(gi + (dx < 0 ? 1 : -1)); x0 = null; }); }
 
 // ---------- the show, played right here ----------
