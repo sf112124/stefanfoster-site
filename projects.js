@@ -73,8 +73,8 @@ export const PROJECTS = [
     ],
   },
   {
-    slug: "playground", title: "Playground", client: "Personal", kind: "Experiments", media: "ai-experiments",
-    blurb: "Things I built to play with. Short films, tests, toys and internet experiments.",
+    slug: "archive", title: "Archive", client: "Personal", kind: "Archive", media: "ai-experiments",
+    blurb: "Toys, tests, short films, internet experiments and earlier campaigns.",
     items: [
       { head: "Ai toys", text: "Things I built to play with.", thumbs: true },
       { play: "rpg", img: "pokefolio-v4.webp", sm: "pokefolio-v4-sm.webp", caption: "Poké-folio", note: "Press start" },
@@ -93,6 +93,15 @@ export const PROJECTS = [
       { file: "samurai-bounty-hunter.mp4" },
       { head: "100 million Goat", text: "Before AI video was everywhere, I faked a goat standing on a power line. A few weeks later the goat had 101M views on TikTok, I’d gained 160K followers, and the Daily Mail thought it was real." },
       { file: "All-that-for-a-snack--7489488781532302614.mp4", caption: "Original video: All that for a snack?", stat: "101M views, 2.1M shares" },
+      { head: "#Relax", text: "Apple. Working with creators to bring Apple’s Relax platform to social." },
+      { from: "relax", file: "-Ad-AirPods-Camera-Remote-on-iPhone-17---apple-Every-moment-is-ico...-7643506553223417109.mp4", caption: "AirPods Camera Remote on iPhone 17 🛞✨ with @sedjropointelle", stat: "3.5M organic views" },
+      { from: "relax", file: "-Ad-Dual-Capture-on-IPhone-17-Pro--apple--7647243973827857697.mp4", caption: "Dual Capture on iPhone 17 Pro 🐄 with @plumesofficiel", stat: "3.3M organic views" },
+      { from: "relax", file: "-Ad-What-I-hear-when-an-iPhone-17-tumbles--apple--7642352242091166998.mp4", caption: "What I hear when an iPhone 17 tumbles ✩ with @solvofficial", stat: "3.2M organic views" },
+      { head: "Coca-Cola", text: "Coca-Cola’s taste is beyond words, so we didn’t use any. Just Ahhh. Oooh. Yeah." },
+      { yt: { id: "eOMhOjgNd7Q", title: "Open that Coca-Cola", note: "Music by Tyler, The Creator" }, still: "media/coca-cola/still-1.webp" },
+      { head: "Gumtree", text: "Good finds sell themselves. A few simple spots to get this point across." },
+      { yt: { id: "_A4Pxa-0Kbs", title: "Good Finds. No Salespeople." }, still: "media/gumtree/no-salespeople.jpg" },
+      { yt: { id: "QbT5nFPbDBE", title: "Good Finds. No Fanfare." } },
     ],
   },
   {

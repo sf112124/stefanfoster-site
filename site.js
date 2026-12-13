@@ -21,7 +21,7 @@ const sound = new Sound();
 // ---------- the work, resolved to files ----------
 // the index: six pieces of work, films first, then commissions. Everything else stays reachable by its own link.
 const INDEX = ["read", "avatar", "tough-love", "les-benjamins", "jacquemus", "summer-of-sport"];
-const ORDER = [...INDEX, "playground", "3d-explorations", "relax", "coca-cola", "gumtree", "ai-experiments", "la-croisiere"];
+const ORDER = [...INDEX, "archive", "3d-explorations", "relax", "coca-cola", "gumtree", "ai-experiments", "la-croisiere"];
 const LIST = [...PROJECTS].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99));
 // full-quality loops made for the index background
 const HI = ["ai-experiments", "la-croisiere", "summer-of-sport", "relax", "coca-cola", "gumtree"];
@@ -34,6 +34,7 @@ LIST.forEach((p) => {
   (p.youtube || []).forEach((y) => p.pieces.push({ yt: y, w: 16, h: 9, caption: y.title, stat: y.note, still: y.thumb ? url(p.slug, y.thumb) : `https://i.ytimg.com/vi/${y.id}/maxresdefault.jpg` }));
   p.items.forEach((it) => {
     if (it.head) { sec = it; return; }
+    if (it.yt) { p.pieces.push({ sec, yt: it.yt, w: 16, h: 9, caption: it.yt.title, stat: it.yt.note, still: it.still || `https://i.ytimg.com/vi/${it.yt.id}/maxresdefault.jpg` }); return; }
     if (it.strip) { p.pieces.push({ sec, strip: true, w: it.w, h: it.h, still: url(ms, it.strip), smu: url(ms, it.sm) }); return; }
     if (it.play) { p.pieces.push({ sec, play: it.play, w: 16, h: 10, caption: it.caption, stat: it.note, still: url(ms, it.img), smu: it.sm ? url(ms, it.sm) : null }); return; }
     const fs = it.from || ms, m = (it.from ? MEDIA[it.from] || {} : lib)[it.file]; if (!m) return;
@@ -52,11 +53,9 @@ LIST.forEach((p) => {
   if (p.kind === "Short film") { const f = p.pieces.find((x) => x.film); if (f?.dur) p.runtime = `${pad(Math.floor(f.dur / 60))}:${pad(Math.round(f.dur) % 60)}`; }
 });
 const FEAT = INDEX.map((s) => LIST.find((p) => p.slug === s)).filter(Boolean);
-// the homepage comes in two layouts to compare: B (default) puts the index in the lower left and lets the film breathe;
-// A keeps the centred list. ?home=a / ?home=b switches, and the choice sticks for the visit
-const HOMEB = (() => { const q = new URLSearchParams(location.search).get("home"); if (q) { try { sessionStorage.setItem("home", q); } catch (e) {} } let v = q; try { v = v || sessionStorage.getItem("home"); } catch (e) {} return v !== "a"; })();
-document.body.classList.add(HOMEB ? "home-b" : "home-a");
-$$(".cmp a").forEach((a) => a.classList.toggle("on", (a.dataset.l === "b") === HOMEB));
+// the homepage: the director's index, list in the lower left, the film bright behind it
+const HOMEB = true;
+document.body.classList.add("home-b");
 
 // pictures fade up once they've arrived, never pop in
 document.addEventListener("load", (e) => { if (e.target.tagName === "IMG") e.target.classList.add("in"); }, true);
@@ -82,8 +81,10 @@ const layers = FEAT.map((p) => {
   d.innerHTML = p.cover?.v ? `<video muted loop playsinline preload="none" poster="${p.cover.i}" data-src="${p.cover.v}"></video>` : `<img src="${p.cover?.i || ""}" alt="" loading="lazy">`;
   bg.appendChild(d); return d;
 });
-list.innerHTML = FEAT.map((p, i) => `<li${i === 3 ? ' class="gap"' : ""}><a href="${p.page ? p.page : "#" + p.slug}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t" data-vt>${esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")
-  + `<li class="sub"><a href="#playground" class="x"><span class="t">Playground</span></a><button type="button" class="x" data-archive><span class="t">Archive</span></button></li>`;
+list.innerHTML = FEAT.map((p, i) => `<li><a href="${p.page ? p.page : "#" + p.slug}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t" data-vt>${esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")
+;
+// everything else lives in the archive, a small link at the bottom middle
+{ const ar = document.createElement("a"); ar.className = "arch"; ar.href = "#archive"; ar.textContent = "Archive"; home.appendChild(ar); }
 // lower right of the index: what the film under the list is, and the way in
 const info = document.createElement("a"); info.className = "info"; home.appendChild(info);
 const infoOf = (p) => p.kind === "Short film" ? { m: ["Short film", p.runtime].filter(Boolean).join(" · "), a: "Watch film" } : { m: p.client, a: "View project" };
@@ -418,6 +419,7 @@ function where(p) {
 function route() {
   let h = decodeURIComponent(location.hash.slice(1));
   if (h === "ai-commissions") { h = "ai-experiments"; history.replaceState(null, "", "#ai-experiments"); }
+  if (h === "playground") { h = "archive"; history.replaceState(null, "", "#archive"); }
   const p = LIST.find((q) => q.slug === h);
   if (p && p.page) { location.href = p.page; return; }
   if (h === "about") { history.replaceState(null, "", location.pathname); ctOpen(); return; }
@@ -453,7 +455,7 @@ addEventListener("keydown", (e) => {
 const ct = $("#ct"); let ctOn = false;
 function ctOpen() { ct.hidden = false; requestAnimationFrame(() => ct.classList.add("on")); ctOn = true; }
 function ctClose() { ct.classList.remove("on"); ctOn = false; setTimeout(() => { if (!ctOn) ct.hidden = true; }, 350); }
-$("#ctBtn").onclick = ctOpen; $("#whoBtn").onclick = ctOpen; $$("[data-archive]").forEach((b) => (b.onclick = () => { ctOpen(); $("#earlier")?.scrollIntoView({ block: "center" }); })); $("#ctX").onclick = ctClose;
+$("#ctBtn").onclick = ctOpen; $("#whoBtn").onclick = ctOpen; $("#ctX").onclick = ctClose;
 ct.addEventListener("click", (e) => { if (e.target === ct || e.target.classList.contains("ct-in")) ctClose(); });
 ct.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]')) ctClose(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && ctOn) ctClose(); });
