@@ -226,8 +226,10 @@ html.crawling,html.crawling *{cursor:auto!important}
 .ct-x{position:absolute;right:var(--gut);top:calc(var(--gut) + env(safe-area-inset-top,0px))}
 
 /* ---------- index layouts: B is the director's index (lower left, film bright), A is the centred list ---------- */
-.arch{position:absolute;z-index:5;left:50%;translate:-50% 0;bottom:calc(var(--gut) + 8px + env(safe-area-inset-bottom,0px));font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#fff;padding:6px 4px;transition:opacity var(--t) var(--ease)}
-.arch:hover{opacity:.55}
+.list li.ar{margin-top:18px;pointer-events:auto}
+.list .arch{pointer-events:auto;display:block;padding:6px var(--s1);font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#fff;transition:opacity var(--t) var(--ease)}
+.list .arch:hover{opacity:.55}
+body.home-b .list .arch{padding-left:34px}
 body.home-a{--bri:.5}
 body.home-b{--bri:.8}
 body.home-b .bg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0) 46%),linear-gradient(to bottom,rgba(0,0,0,.4),rgba(0,0,0,0) 22%)}
@@ -253,7 +255,7 @@ body.home-b .corner{display:none}
   body.home-b .info{display:none}
   body.home-b .list a{padding:5px 0 5px 30px;font-size:14px}
   body.home-b .list{bottom:calc(var(--gut) * 2 + env(safe-area-inset-bottom,0px))}
-  .arch{left:auto;right:var(--gut);translate:none;bottom:calc(var(--gut) * 2 + env(safe-area-inset-bottom,0px))}
+  .list .arch{padding:6px 0}
   .where{display:none}
   .ct-g{grid-template-columns:1fr 1fr}
   .pj{--top:76px}

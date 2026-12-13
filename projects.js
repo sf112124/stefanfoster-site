@@ -80,7 +80,6 @@ export const PROJECTS = [
       { play: "rpg", img: "pokefolio-v4.webp", sm: "pokefolio-v4-sm.webp", caption: "Poké-folio", note: "Press start" },
       { play: "tilt", img: "play-tilt.webp", sm: "play-tilt-sm.webp", caption: "Tilt", note: "Phone only" },
       { play: "synth", img: "play-synth.webp", sm: "play-synth-sm.webp", caption: "Synth-folio", note: "A jungle sampler" },
-      { play: "#3d-explorations", img: "../3d-explorations/01.webp", caption: "3D Explorations", note: "Teaching myself Blender" },
       { head: "Anywhere" },
       { file: "anywhere.mp4" },
       { head: "Samurai Barber" },

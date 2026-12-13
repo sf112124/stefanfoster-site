@@ -20,8 +20,8 @@ const sound = new Sound();
 
 // ---------- the work, resolved to files ----------
 // the index: six pieces of work, films first, then commissions. Everything else stays reachable by its own link.
-const INDEX = ["read", "avatar", "tough-love", "les-benjamins", "jacquemus", "summer-of-sport"];
-const ORDER = [...INDEX, "archive", "3d-explorations", "relax", "coca-cola", "gumtree", "ai-experiments", "la-croisiere"];
+const INDEX = ["read", "avatar", "tough-love", "les-benjamins", "jacquemus", "summer-of-sport", "3d-explorations"];
+const ORDER = [...INDEX, "archive", "relax", "coca-cola", "gumtree", "ai-experiments", "la-croisiere"];
 const LIST = [...PROJECTS].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99));
 // full-quality loops made for the index background
 const HI = ["ai-experiments", "la-croisiere", "summer-of-sport", "relax", "coca-cola", "gumtree"];
@@ -81,10 +81,7 @@ const layers = FEAT.map((p) => {
   d.innerHTML = p.cover?.v ? `<video muted loop playsinline preload="none" poster="${p.cover.i}" data-src="${p.cover.v}"></video>` : `<img src="${p.cover?.i || ""}" alt="" loading="lazy">`;
   bg.appendChild(d); return d;
 });
-list.innerHTML = FEAT.map((p, i) => `<li><a href="${p.page ? p.page : "#" + p.slug}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t" data-vt>${esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")
-;
-// everything else lives in the archive, a small link at the bottom middle
-{ const ar = document.createElement("a"); ar.className = "arch"; ar.href = "#archive"; ar.textContent = "Archive"; home.appendChild(ar); }
+list.innerHTML = `${FEAT.map((p, i) => `<li><a href="${p.page ? p.page : "#" + p.slug}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t" data-vt>${esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")}<li class="ar"><a href="#archive" class="arch">Archive</a></li>`;
 // lower right of the index: what the film under the list is, and the way in
 const info = document.createElement("a"); info.className = "info"; home.appendChild(info);
 const infoOf = (p) => p.kind === "Short film" ? { m: ["Short film", p.runtime].filter(Boolean).join(" · "), a: "Watch film" } : { m: p.client, a: "View project" };
