@@ -1,7 +1,7 @@
 // Foster Valley. The same portfolio as the real site, as a small adventure: the projects are out in the long grass,
 // and you beat each one to see its work. Walk with the arrows or WASD, talk and confirm with Enter, Space or Z.
 import { PROJECTS as ALLP, ABOUT } from "../projects.js";
-const PROJECTS = ALLP.filter((p) => !p.page || p.slug === "les-benjamins"); // pages of their own (and locked ones) stay out of the game
+const PROJECTS = ALLP.filter((p) => FOES[p.slug] && (!p.page || p.slug === "les-benjamins")); // only the projects that live in Foster Valley (the site's newer pages share their work)
 import MEDIA from "../media.js";
 import { buildArt, C } from "./art.js";
 import { buildWorld, buildHouse, buildOffice, STARTERS, FOES, EXTRA, CORP, TRAINERS, SAY, ZONES, TT, TNAME, eff, formOf, stageOf, pform, pstage, ITEMS, PEVO, GIFTS, GIVERS } from "./data.js";
