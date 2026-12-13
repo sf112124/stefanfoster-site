@@ -26,7 +26,7 @@ const LIST = [...PROJECTS].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (O
 // full-quality loops made for the index background
 const HI = ["ai-experiments", "la-croisiere", "summer-of-sport", "relax", "coca-cola", "gumtree"];
 // index loops picked by hand: [folder, loop, poster]
-const COVER = { read: ["ai-experiments", "cover-read2.mp4", "cover-read2.webp"], "ai-experiments": ["ai-experiments", "cover-read2.mp4", "cover-read2.webp"],
+const COVER = { read: ["ai-experiments", "cover-read3.mp4", "cover-read3.webp"], "ai-experiments": ["ai-experiments", "cover-read2.mp4", "cover-read2.webp"],
   avatar: ["ai-experiments", "cover-avatar2.mp4", "cover-avatar2.webp"], "tough-love": ["ai-experiments", "cover-tl.mp4", "cover-tl.webp"], jacquemus: ["la-croisiere", "cover.mp4", "cover.webp"] };
 const STILL = { "coca-cola": "media/coca-cola/still-1.webp", gumtree: "media/gumtree/hover-1.jpg" };
 LIST.forEach((p) => {
