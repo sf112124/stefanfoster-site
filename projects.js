@@ -24,7 +24,7 @@ export const PROJECTS = [
   },
   {
     slug: "avatar", title: "Avatar", client: "Short film", kind: "Short film", media: "ai-experiments", year: 2026,
-    blurb: "",
+    blurb: "A burnt-out salaryman swaps his body for an alien one and finally lets go.",
     items: [
       { file: "avatar.mov" },
       { strip: "av-01.webp", sm: "av-01-sm.webp", w: 1920, h: 1080 },
@@ -39,7 +39,7 @@ export const PROJECTS = [
   },
   {
     slug: "tough-love", title: "Tough Love", client: "Short film", kind: "Short film", media: "ai-experiments", year: 2026,
-    blurb: "",
+    blurb: "A London love story about a man who’d tear up the whole street for her.",
     items: [
       { file: "tough-love.mov" },
       { strip: "tl-01.webp", sm: "tl-01-sm.webp", w: 1920, h: 1080 },
@@ -54,7 +54,7 @@ export const PROJECTS = [
   },
   {
     slug: "jacquemus", title: "Jacquemus", client: "Jacquemus × Apple, Jacquemus", kind: "Fashion and film", media: "la-croisiere",
-    blurb: "Two ways of working with Jacquemus: a Shot on iPhone campaign with Apple, and AI films commissioned for the brand’s TikTok.",
+    blurb: "",
     items: [
       { head: "La Croisière", text: "Jacquemus × Apple. Shot on iPhone." },
       { file: "JACQUEMUS_TABLEAU_916_VFX_GRADE_250204_STEN.mp4", caption: "Just a normal day at Jacquemus" },
