@@ -53,9 +53,9 @@ LIST.forEach((p) => {
   if (p.kind === "Short film") { const f = p.pieces.find((x) => x.film); if (f?.dur) p.runtime = `${pad(Math.floor(f.dur / 60))}:${pad(Math.round(f.dur) % 60)}`; }
 });
 const FEAT = INDEX.map((s) => LIST.find((p) => p.slug === s)).filter(Boolean);
-// the homepage: the director's index, list in the lower left, the film bright behind it
-const HOMEB = true;
-document.body.classList.add("home-b");
+// the homepage: the centred index over the film (the lower-left "director" layout is kept as home-b, off for now)
+const HOMEB = false;
+document.body.classList.add("home-a");
 
 // pictures fade up once they've arrived, never pop in
 document.addEventListener("load", (e) => { if (e.target.tagName === "IMG") e.target.classList.add("in"); }, true);
