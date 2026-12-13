@@ -166,6 +166,8 @@ body.viewing .to-idx{display:inline}
 .pl-rail{position:absolute;inset:0;pointer-events:none}
 .pl-it{position:absolute;left:0;top:0;overflow:hidden;background:#0b0b0b;pointer-events:auto;cursor:pointer;transition:transform .55s var(--ease),opacity .55s var(--ease)}
 .pl-it img,.pl-it video,.pl-it iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.pl-it video:fullscreen,.pl-it img:fullscreen{object-fit:contain;background:#000}
+.pl-it video:-webkit-full-screen,.pl-it img:-webkit-full-screen{object-fit:contain;background:#000}
 .pl-it img{opacity:1}
 .pl-it:not(.on){opacity:0}
 .pl.open .pl-it.near{opacity:.32}
