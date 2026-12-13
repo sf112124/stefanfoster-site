@@ -53,6 +53,10 @@ LIST.forEach((p) => {
   if (p.kind === "Short film") { const f = p.pieces.find((x) => x.film); if (f?.dur) p.runtime = `${pad(Math.floor(f.dur / 60))}:${pad(Math.round(f.dur) % 60)}`; }
 });
 const FEAT = INDEX.map((s) => LIST.find((p) => p.slug === s)).filter(Boolean);
+// every project has its own address: stefanfoster.com/read, /avatar, /archive… (old #links still land in the right place)
+const hrefOf = (p) => (p.page ? "/" + p.page : "/" + p.slug);
+const slugAt = () => { const h = decodeURIComponent(location.hash.slice(1)), q = decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g, "")); return h || q; };
+const go = (u) => { if (u === location.pathname && !location.hash) return; history.pushState(null, "", u); route(); };
 // the homepage: the centred index over the film (the lower-left "director" layout is kept as home-b, off for now)
 const HOMEB = false;
 document.body.classList.add("home-a");
@@ -81,7 +85,7 @@ const layers = FEAT.map((p) => {
   d.innerHTML = p.cover?.v ? `<video muted loop playsinline preload="none" poster="${p.cover.i}" data-src="${p.cover.v}"></video>` : `<img src="${p.cover?.i || ""}" alt="" loading="lazy">`;
   bg.appendChild(d); return d;
 });
-list.innerHTML = `${FEAT.map((p, i) => `<li><a href="${p.page ? p.page : "#" + p.slug}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t" data-vt>${esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")}<li class="ar"><a href="#archive" class="arch">Archive</a></li>`;
+list.innerHTML = `${FEAT.map((p, i) => `<li><a href="${hrefOf(p)}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t" data-vt>${esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")}<li class="ar"><a href="/archive" class="arch">Archive</a></li>`;
 // lower right of the index: what the film under the list is, and the way in
 const info = document.createElement("a"); info.className = "info"; home.appendChild(info);
 const infoOf = (p) => p.kind === "Short film" ? { m: ["Short film", p.runtime].filter(Boolean).join(" · "), a: "Watch film" } : { m: p.client, a: "View project" };
@@ -92,7 +96,7 @@ function cue(i) {
   cueV = $("video", layers[i]);
   $$("a[data-i]", list).forEach((a, k) => a.classList.toggle("on", k === i));
   const p = FEAT[i], o = infoOf(p);
-  info.href = p.page ? p.page : "#" + p.slug; info.innerHTML = `<b>${esc(p.title)}</b><span>${esc(o.m || "")}</span><span class="go">${o.a} <i>→</i></span>`;
+  info.href = hrefOf(p); info.innerHTML = `<b>${esc(p.title)}</b><span>${esc(o.m || "")}</span><span class="go">${o.a} <i>→</i></span>`;
   place(i);
 }
 // on a desktop the clip pops up right beside the name you're on, at its own shape
@@ -106,7 +110,7 @@ function place(i) {
 $$("a[data-i]", list).forEach((a) => { a.addEventListener("pointerenter", () => { cue(+a.dataset.i); sound.tick?.(.5, .015); }); });
 // desktops get the contact sheet; phones keep the menu over the work
 cue(0);
-bg.addEventListener("click", () => { const p = FEAT[cueI]; if (p) location.href = p.page ? p.page : "#" + p.slug; });
+bg.addEventListener("click", () => { const p = FEAT[cueI]; if (p) go(hrefOf(p)); });
 { let px = 0, py = 0; const drift = () => { if (!home.hidden) { const tx = (mx / innerWidth - .5) * -2.2, ty = (my / innerHeight - .5) * -2.2; px += (tx - px) * .05; py += (ty - py) * .05; bg.style.setProperty("--px", px.toFixed(3) + "%"); bg.style.setProperty("--py", py.toFixed(3) + "%"); } requestAnimationFrame(drift); }; if (!touch) requestAnimationFrame(drift); }
 // phones: the reel turns over on its own
 if (touch) setInterval(() => { if (!home.hidden) cue((cueI + 1) % FEAT.length); }, 4200);
@@ -177,7 +181,7 @@ function renderProject(p) {
       return `<section class="scr one${portrait(it) ? " tall" : ""}" data-n="${k + 1}">${ch(k)}${piece(it)}${slate(p, s, it, total)}${strip}</section>`;
     }).join("");
   }
-  const nxt = `<section class="nx"><a href="${nx.page || "#" + nx.slug}"><span class="dim">Next</span><b data-vt>${esc(nx.title)}</b><i>→</i></a></section>`;
+  const nxt = `<section class="nx"><a href="${hrefOf(nx)}"><span class="dim">Next</span><b data-vt>${esc(nx.title)}</b><i>→</i></a></section>`;
   view.innerHTML = `<article class="pj${gal ? " gal" : ""}" data-slug="${p.slug}">${head}${body}${nxt}</article>`;
   view.scrollTop = 0; justify(); wire(p); settle(view); where(p);
   document.title = `${p.title} — Stefan Foster`;
@@ -277,17 +281,31 @@ function plOpen(p, k) {
   thShow(); history.pushState({ pl: 1 }, "", location.href);
 }
 function thShow() {
-  const it = thS[thI];
+  const it = thS[thI]; clearTimeout(endT); $(".pl-end", pl)?.remove();
   thEls.forEach((el, i) => { if (i !== thI) { const v = $("video,iframe", el); if (v) v.remove(); } });
   const el = thEls[thI]; plV = null;
   pl.classList.toggle("img", kindOf(it) === "img"); pl.classList.toggle("yt", kindOf(it) === "yt");
   if (it.yt && !$("iframe", el)) el.insertAdjacentHTML("beforeend", `<iframe src="https://www.youtube-nocookie.com/embed/${it.yt.id}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`);
   if (it.film) { let v = $("video", el); if (!v) { v = document.createElement("video"); v.src = it.film; v.playsInline = true; v.autoplay = true; el.appendChild(v); }
-    plV = v; v.onplay = v.onpause = thUi; v.onended = () => { v.currentTime = 0; thUi(); }; v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); thUi(); }); }
+    plV = v; v.onplay = v.onpause = thUi; v.onended = () => { thUi(); endCard(it); }; v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); thUi(); }); }
   $(".pl-t", pl).innerHTML = `<span>${esc(it.sec?.head && it.sec.head !== plP.title ? it.sec.head : plP.title)}</span>${it.caption ? `<span class="dim">${esc(it.caption)}</span>` : ""}`;
   $(".pl-n", pl).textContent = thS.length > 1 ? `${pad(thI + 1)} / ${pad(thS.length)}` : "";
   pl.classList.toggle("at-start", thI === 0); pl.classList.toggle("at-end", thI === thS.length - 1);
   thUi(); thWake();
+}
+// when a film finishes, the last frame and its last sound get a moment to land, then: replay, or the next film
+let endT = 0;
+function endCard(it) {
+  clearTimeout(endT); $(".pl-end", pl)?.remove();
+  endT = setTimeout(() => {
+    if (pl.hidden || thS[thI] !== it) return;
+    const ring = FEAT.includes(plP) ? FEAT : null, nx = ring && plP.kind === "Short film" ? ring[(ring.indexOf(plP) + 1) % ring.length] : null;
+    const d = document.createElement("div"); d.className = "pl-end";
+    d.innerHTML = `<button type="button" class="re">Replay</button>${nx ? `<a href="${hrefOf(nx)}" class="nf"><span class="dim">Next ${nx.kind === "Short film" ? "film" : ""}</span> ${esc(nx.title)} →</a>` : ""}`;
+    pl.appendChild(d); requestAnimationFrame(() => d.classList.add("on"));
+    $(".re", d).onclick = () => { d.remove(); plV.currentTime = 0; plV.play(); };
+    const a = $(".nf", d); if (a) a.onclick = (e) => { e.preventDefault(); d.remove(); plHide(); setTimeout(() => go(hrefOf(nx)), 450); };
+  }, 1600);
 }
 function thStep(d) { const n = Math.max(0, Math.min(thS.length - 1, thI + d)); if (n === thI) return; thI = n; thPlace(true); thShow(); }
 function thUi() { if (!plV) return; $(".pl-pp", pl).textContent = plV.paused ? "Play" : "Pause"; $(".pl-snd", pl).textContent = plV.muted ? "Sound off" : "Sound on"; }
@@ -302,7 +320,8 @@ function plHide() {
   setTimeout(() => { pl.hidden = true; thRail.innerHTML = ""; thEls = []; plV = null; document.documentElement.classList.remove("playing"); }, 420);
 }
 const plClose = () => { if (pl.hidden) return; if (history.state?.pl) history.back(); else plHide(); };
-addEventListener("popstate", () => { if (!pl.hidden) plHide(); });
+let playerBack = false;
+addEventListener("popstate", () => { if (!pl.hidden) { playerBack = true; plHide(); } });
 addEventListener("resize", () => { if (!pl.hidden) thPlace(false); });
 $(".pl-bg", pl).onclick = plClose; $(".pl-x", pl).onclick = plClose; $(".pl-pp", pl).onclick = thToggle;
 $(".pl-pv", pl).onclick = () => thStep(-1); $(".pl-nx", pl).onclick = () => thStep(1);
@@ -415,12 +434,15 @@ function where(p) {
 
 // ---------- routes ----------
 function route() {
-  let h = decodeURIComponent(location.hash.slice(1));
-  if (h === "ai-commissions") { h = "ai-experiments"; history.replaceState(null, "", "#ai-experiments"); }
-  if (h === "playground") { h = "archive"; history.replaceState(null, "", "#archive"); }
+  let h = slugAt();
+  if (h === "ai-commissions") h = "ai-experiments";
+  if (h === "playground") h = "archive";
+  if (h === "index.html") h = "";
+  // old #links become proper addresses
+  if (location.hash && LIST.some((q) => q.slug === h)) history.replaceState(null, "", "/" + h);
   const p = LIST.find((q) => q.slug === h);
   if (p && p.page) { location.href = p.page; return; }
-  if (h === "about") { history.replaceState(null, "", location.pathname); ctOpen(); return; }
+  if (h === "about") { history.replaceState(null, "", "/"); ctOpen(); h = ""; }
   if (!pl.hidden) plHide();
   // one short fade carries you between the index and a project, both ways
   if (booted) { document.body.classList.add("swap"); clearTimeout(swapT); swapT = setTimeout(() => { apply(p); requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("swap"))); }, 240); }
@@ -442,11 +464,19 @@ function apply(p) {
   dispatchEvent(new Event("routed"));
 }
 addEventListener("hashchange", route);
-document.addEventListener("click", (e) => { const a = e.target.closest("a[data-home]"); if (!a) return; e.preventDefault(); if (location.hash) { history.pushState(null, "", location.pathname); route(); } });
+// links to projects move within the page instead of reloading it
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href]"); if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || a.hasAttribute("data-home")) return;
+  const u = new URL(a.href, location.href); if (u.origin !== location.origin) return;
+  const s = u.pathname.replace(/^\/+|\/+$/g, ""); if (!LIST.some((q) => q.slug === s && !q.page)) return;
+  e.preventDefault(); go("/" + s);
+});
+addEventListener("popstate", () => { if (pl.hidden && !playerBack) route(); playerBack = false; });
+document.addEventListener("click", (e) => { const a = e.target.closest("a[data-home]"); if (!a) return; e.preventDefault(); if (location.hash || location.pathname !== "/") { history.pushState(null, "", "/"); route(); } });
 // keys: up and down step through the screens, space plays with sound
 addEventListener("keydown", (e) => {
   if (view.hidden || !pl.hidden || document.documentElement.classList.contains("playing") || e.metaKey || e.ctrlKey || document.documentElement.matches(".flying,.devouring")) return;
-  if (e.key === "Escape" && !ctOn) { history.pushState(null, "", location.pathname); route(); }
+  if (e.key === "Escape" && !ctOn) { history.pushState(null, "", "/"); route(); }
 });
 
 // ---------- about ----------
@@ -455,7 +485,7 @@ function ctOpen() { ct.hidden = false; requestAnimationFrame(() => ct.classList.
 function ctClose() { ct.classList.remove("on"); ctOn = false; setTimeout(() => { if (!ctOn) ct.hidden = true; }, 350); }
 $("#ctBtn").onclick = ctOpen; $("#whoBtn").onclick = ctOpen; $("#ctX").onclick = ctClose;
 ct.addEventListener("click", (e) => { if (e.target === ct || e.target.classList.contains("ct-in")) ctClose(); });
-ct.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]')) ctClose(); });
+ct.addEventListener("click", (e) => { if (e.target.closest('a[href^="/"]')) ctClose(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && ctOn) ctClose(); });
 
 // ---------- the spider, the ship and the creature ----------
@@ -469,7 +499,7 @@ const crawler = new Crawler({
   anchors: () => { const out = []; $$(".list a .t,.pj-h h1,.pc").forEach((el) => { const q = el.getBoundingClientRect(); if (q.bottom < 0 || q.top > innerHeight || !q.width) return; out.push([q.left, q.top], [q.right, q.top], [q.left, q.bottom], [q.right, q.bottom]); }); return out; },
 });
 { let ly = 0; view.addEventListener("scroll", () => { const dy = view.scrollTop - ly; ly = view.scrollTop; if (dy) crawler.shift(0, -dy); }, { passive: true }); }
-addEventListener("hashchange", () => { if (!touch) setTimeout(() => crawler.leap("bottom"), 60); });
+addEventListener("routed", () => { if (!touch) setTimeout(() => crawler.leap("bottom"), 60); });
 
 // ---------- the logo: spinning chrome, its white lifted out; hover and it loses control ----------
 { const v = $("#logoV"), c = $("#logoC"), g = c.getContext("2d", { willReadFrequently: true });
