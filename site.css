@@ -65,7 +65,7 @@ body.viewing .to-idx{display:inline}
 .bg{position:absolute;inset:0;cursor:pointer}
 .layer{position:absolute;opacity:0;overflow:hidden;transition:opacity var(--t-slow) var(--ease)}
 .layer.on{opacity:1}
-.layer video,.layer img{width:100%;height:100%;object-fit:cover;filter:brightness(.36);transform:translate(var(--px,0),var(--py,0)) scale(1.07)}
+.layer video,.layer img{width:100%;height:100%;object-fit:cover;filter:brightness(var(--bri,.36));transform:translate(var(--px,0),var(--py,0)) scale(1.07)}
 .layer img.in{opacity:1}
 .list{position:absolute;left:50%;top:50%;translate:-50% -50%;list-style:none;z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 /* titles sit on one centre line; the number hangs off the left, small and thin, and the client appears off the right */
@@ -221,8 +221,39 @@ html.crawling,html.crawling *{cursor:auto!important}
 .ct.on .ct-in{opacity:1}
 .ct-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3);width:min(1100px,100%)}
 .ct-g div{display:flex;flex-direction:column;gap:2px}
+.ct-g .ct-bio{grid-column:span 1}.ct-g .big{text-transform:none;letter-spacing:.01em;font-size:15px;line-height:1.5;max-width:34ch}
 .ct-g p{color:var(--dim);padding-bottom:var(--s1);margin-bottom:var(--s1);border-bottom:1px solid var(--line)}
 .ct-x{position:absolute;right:var(--gut);top:calc(var(--gut) + env(safe-area-inset-top,0px))}
+
+/* ---------- index layouts: B is the director's index (lower left, film bright), A is the centred list ---------- */
+.list li.sub{display:flex;gap:22px;margin-top:22px;pointer-events:auto}
+.list li.sub .x{pointer-events:auto;font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.62);padding:6px 0;transition:color var(--t) var(--ease)}
+.list li.sub .x:hover{color:#fff}
+.list li.sub .x::after{content:" ↗";letter-spacing:0}
+.list li.sub button.x::after{content:""}
+.info{display:none}
+body.home-a{--bri:.5}
+body.home-a .list li.gap{margin-top:14px}
+body.home-b{--bri:.8}
+body.home-b .bg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0) 46%),linear-gradient(to bottom,rgba(0,0,0,.4),rgba(0,0,0,0) 22%)}
+body.home-b .list{left:var(--gut);top:auto;bottom:calc(var(--gut) + 4px + env(safe-area-inset-bottom,0px));translate:none;align-items:flex-start;gap:0}
+body.home-b .list li.gap{margin-top:16px}
+body.home-b .list a{padding:4px 0 4px 34px;font-size:clamp(14px,1.15vw,18px)}
+body.home-b .list a .n{right:auto;left:0;margin:0;transform:translateY(-50%)!important}
+body.home-b .list a .t{transform-origin:0 55%}
+body.home-b .list a .k{display:none}
+body.home-b .list li.sub{margin-left:34px}
+body.home-b .info{display:flex;flex-direction:column;align-items:flex-end;gap:5px;position:absolute;z-index:5;right:var(--gut);bottom:calc(var(--gut) + 8px + env(safe-area-inset-bottom,0px));text-align:right;font-size:11px;letter-spacing:.17em;text-transform:uppercase}
+body.home-b .info b{font-weight:560;font-size:13px}
+body.home-b .info span{color:rgba(255,255,255,.66)}
+body.home-b .info .go{color:#fff;margin-top:8px;padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,.5);transition:border-color var(--t) var(--ease)}
+body.home-b .info:hover .go{border-color:#fff}
+body.home-b .corner{display:none}
+/* the compare switch, only while we're choosing */
+.cmp{position:fixed;z-index:60;left:50%;bottom:calc(var(--gut) + 4px);translate:-50% 0;display:flex;gap:2px;padding:3px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.cmp a{white-space:nowrap;padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.65)}
+.cmp a.on{background:#fff;color:#000}
+body.viewing .cmp{display:none}
 
 /* ---------- phones ---------- */
 @media (max-width:820px){
@@ -231,6 +262,10 @@ html.crawling,html.crawling *{cursor:auto!important}
   .list a{font-size:14px;padding:6px 0;display:flex;align-items:baseline;gap:12px}
   .list a .n{position:static;transform:none!important;margin:0}
   .list a .k{display:none}
+  body.home-b .info{display:none}
+  body.home-b .list a{padding:5px 0 5px 30px;font-size:14px}
+  body.home-b .list{bottom:calc(var(--gut) * 2 + env(safe-area-inset-bottom,0px))}
+  .cmp{top:calc(var(--gut) + 46px + env(safe-area-inset-top,0px));bottom:auto}
   .where{display:none}
   .ct-g{grid-template-columns:1fr 1fr}
   .pj{--top:76px}

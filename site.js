@@ -19,19 +19,24 @@ const sound = new Sound();
   addEventListener("pointerdown", () => sound.unlock(), { once: true }); }
 
 // ---------- the work, resolved to files ----------
-const ORDER = ["ai-experiments", "la-croisiere", "les-benjamins", "summer-of-sport", "3d-explorations", "relax", "coca-cola", "gumtree"];
+// the index: six pieces of work, films first, then commissions. Everything else stays reachable by its own link.
+const INDEX = ["read", "avatar", "tough-love", "les-benjamins", "jacquemus", "summer-of-sport"];
+const ORDER = [...INDEX, "playground", "3d-explorations", "relax", "coca-cola", "gumtree", "ai-experiments", "la-croisiere"];
 const LIST = [...PROJECTS].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99));
 // full-quality loops made for the index background
 const HI = ["ai-experiments", "la-croisiere", "summer-of-sport", "relax", "coca-cola", "gumtree"];
+// index loops picked by hand: [folder, loop, poster]
+const COVER = { read: ["ai-experiments", "cover-read2.mp4", "cover-read2.webp"], "ai-experiments": ["ai-experiments", "cover-read2.mp4", "cover-read2.webp"],
+  avatar: ["ai-experiments", "cover-avatar.mp4", "cover-avatar.webp"], "tough-love": ["ai-experiments", "cover-tl.mp4", "cover-tl.webp"], jacquemus: ["la-croisiere", "cover.mp4", "cover.webp"] };
 const STILL = { "coca-cola": "media/coca-cola/still-1.webp", gumtree: "media/gumtree/hover-1.jpg" };
 LIST.forEach((p) => {
-  const lib = MEDIA[p.slug] || {}; let sec = null; p.pieces = [];
+  const ms = p.media || p.slug, lib = MEDIA[ms] || {}; let sec = null; p.pieces = [];
   (p.youtube || []).forEach((y) => p.pieces.push({ yt: y, w: 16, h: 9, caption: y.title, stat: y.note, still: y.thumb ? url(p.slug, y.thumb) : `https://i.ytimg.com/vi/${y.id}/maxresdefault.jpg` }));
   p.items.forEach((it) => {
     if (it.head) { sec = it; return; }
-    if (it.strip) { p.pieces.push({ sec, strip: true, w: it.w, h: it.h, still: url(p.slug, it.strip), smu: url(p.slug, it.sm) }); return; }
-    if (it.play) { p.pieces.push({ sec, play: it.play, w: 16, h: 10, caption: it.caption, stat: it.note, still: url(p.slug, it.img), smu: it.sm ? url(p.slug, it.sm) : null }); return; }
-    const fs = it.from || p.slug, m = (it.from ? MEDIA[it.from] || {} : lib)[it.file]; if (!m) return;
+    if (it.strip) { p.pieces.push({ sec, strip: true, w: it.w, h: it.h, still: url(ms, it.strip), smu: url(ms, it.sm) }); return; }
+    if (it.play) { p.pieces.push({ sec, play: it.play, w: 16, h: 10, caption: it.caption, stat: it.note, still: url(ms, it.img), smu: it.sm ? url(ms, it.sm) : null }); return; }
+    const fs = it.from || ms, m = (it.from ? MEDIA[it.from] || {} : lib)[it.file]; if (!m) return;
     const x = { ...m, ...it, sec };
     x.still = url(fs, m.type === "video" ? m.poster : m.src || m.sm);
     x.smu = m.type !== "video" && m.sm ? url(fs, m.sm) : null;
@@ -39,12 +44,19 @@ LIST.forEach((p) => {
     if (m.type === "video") { x.loop = url(fs, m.loop); x.film = url(fs, m.full || m.loop); }
     p.pieces.push(x);
   });
-  const CV = { "ai-experiments": ["cover-read2.mp4", "cover-read2.webp"] }[p.slug] || ["cover.mp4", "cover.webp"];
-  if (HI.includes(p.slug)) p.cover = { v: url(p.slug, CV[0]), i: url(p.slug, CV[1]), a: 16 / 9 };
+  if (COVER[p.slug]) { const [f, v, i] = COVER[p.slug]; p.cover = { v: url(f, v), i: url(f, i), a: 16 / 9 }; }
+  else if (HI.includes(p.slug)) p.cover = { v: url(p.slug, "cover.mp4"), i: url(p.slug, "cover.webp"), a: 16 / 9 };
   else if (p.slug === "les-benjamins") p.cover = { v: "media/les-benjamins/banner.mp4", i: "media/les-benjamins/banner-poster.jpg", a: 16 / 9 };
   else if (STILL[p.slug]) p.cover = { i: STILL[p.slug], a: 16 / 9 };
   else { const c = p.pieces.find((x) => x.loop) || p.pieces[0]; if (c) p.cover = { v: c.loop, i: c.still, a: c.w / c.h }; }
+  if (p.kind === "Short film") { const f = p.pieces.find((x) => x.film); if (f?.dur) p.runtime = `${pad(Math.floor(f.dur / 60))}:${pad(Math.round(f.dur) % 60)}`; }
 });
+const FEAT = INDEX.map((s) => LIST.find((p) => p.slug === s)).filter(Boolean);
+// the homepage comes in two layouts to compare: B (default) puts the index in the lower left and lets the film breathe;
+// A keeps the centred list. ?home=a / ?home=b switches, and the choice sticks for the visit
+const HOMEB = (() => { const q = new URLSearchParams(location.search).get("home"); if (q) { try { sessionStorage.setItem("home", q); } catch (e) {} } let v = q; try { v = v || sessionStorage.getItem("home"); } catch (e) {} return v !== "a"; })();
+document.body.classList.add(HOMEB ? "home-b" : "home-a");
+$$(".cmp a").forEach((a) => a.classList.toggle("on", (a.dataset.l === "b") === HOMEB));
 
 // pictures fade up once they've arrived, never pop in
 document.addEventListener("load", (e) => { if (e.target.tagName === "IMG") e.target.classList.add("in"); }, true);
@@ -64,37 +76,42 @@ if (!touch) {
 
 // ---------- index: the list sits quietly at the edge, the work plays behind it ----------
 const home = $("#home"), view = $("#view"), bg = $("#bg"), list = $("#list");
-const layers = LIST.map((p) => {
+const layers = FEAT.map((p) => {
   const d = document.createElement("div"); d.className = "layer";
   d.style.setProperty("--a", (p.cover?.a || 16 / 9).toFixed(4)); d.classList.toggle("tall", (p.cover?.a || 1.7) < 1);
   d.innerHTML = p.cover?.v ? `<video muted loop playsinline preload="none" poster="${p.cover.i}" data-src="${p.cover.v}"></video>` : `<img src="${p.cover?.i || ""}" alt="" loading="lazy">`;
   bg.appendChild(d); return d;
 });
-list.innerHTML = LIST.map((p, i) => `<li><a href="${p.page ? p.page : "#" + p.slug}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t" data-vt>${esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("");
+list.innerHTML = FEAT.map((p, i) => `<li${i === 3 ? ' class="gap"' : ""}><a href="${p.page ? p.page : "#" + p.slug}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t" data-vt>${esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")
+  + `<li class="sub"><a href="#playground" class="x"><span class="t">Playground</span></a><button type="button" class="x" data-archive><span class="t">Archive</span></button></li>`;
+// lower right of the index: what the film under the list is, and the way in
+const info = document.createElement("a"); info.className = "info"; home.appendChild(info);
+const infoOf = (p) => p.kind === "Short film" ? { m: ["Short film", p.runtime].filter(Boolean).join(" · "), a: "Watch film" } : { m: p.client, a: "View project" };
 let cueI = -1, cueV = null;
 function cue(i) {
   if (i === cueI) return; cueI = i;
   layers.forEach((l, k) => { l.classList.toggle("on", k === i); const v = $("video", l); if (!v) return; if (k === i) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else setTimeout(() => { if (cueI !== k) v.pause(); }, 400); });
   cueV = $("video", layers[i]);
-  $$("a", list).forEach((a, k) => a.classList.toggle("on", k === i));
-  const p = LIST[i], n = p.pieces.length;
+  $$("a[data-i]", list).forEach((a, k) => a.classList.toggle("on", k === i));
+  const p = FEAT[i], o = infoOf(p);
+  info.href = p.page ? p.page : "#" + p.slug; info.innerHTML = `<b>${esc(p.title)}</b><span>${esc(o.m || "")}</span><span class="go">${o.a} <i>→</i></span>`;
   place(i);
 }
 // on a desktop the clip pops up right beside the name you're on, at its own shape
 function place(i) {
   // wide films fill the screen; tall phone films stand in the middle of it at their own shape
-  const l = layers[i], a = LIST[i].cover?.a || 16 / 9;
+  const l = layers[i], a = FEAT[i].cover?.a || 16 / 9;
   if (innerWidth <= 820 || a >= 1) { Object.assign(l.style, { left: "0px", top: "0px", width: "100%", height: "100%" }); return; }
   const h = innerHeight, w = h * a;
   Object.assign(l.style, { left: (innerWidth - w) / 2 + "px", top: (innerHeight - h) / 2 + "px", width: w + "px", height: h + "px" });
 }
-$$("a", list).forEach((a) => { a.addEventListener("pointerenter", () => { cue(+a.dataset.i); sound.tick?.(.5, .015); }); });
+$$("a[data-i]", list).forEach((a) => { a.addEventListener("pointerenter", () => { cue(+a.dataset.i); sound.tick?.(.5, .015); }); });
 // desktops get the contact sheet; phones keep the menu over the work
 cue(0);
-bg.addEventListener("click", () => { const p = LIST[cueI]; if (p) location.href = p.page ? p.page : "#" + p.slug; });
+bg.addEventListener("click", () => { const p = FEAT[cueI]; if (p) location.href = p.page ? p.page : "#" + p.slug; });
 { let px = 0, py = 0; const drift = () => { if (!home.hidden) { const tx = (mx / innerWidth - .5) * -2.2, ty = (my / innerHeight - .5) * -2.2; px += (tx - px) * .05; py += (ty - py) * .05; bg.style.setProperty("--px", px.toFixed(3) + "%"); bg.style.setProperty("--py", py.toFixed(3) + "%"); } requestAnimationFrame(drift); }; if (!touch) requestAnimationFrame(drift); }
 // phones: the reel turns over on its own
-if (touch) setInterval(() => { if (!home.hidden) cue((cueI + 1) % LIST.length); }, 4200);
+if (touch) setInterval(() => { if (!home.hidden) cue((cueI + 1) % FEAT.length); }, 4200);
 
 
 
@@ -133,9 +150,9 @@ function slate(p, s, it) {
 }
 function renderProject(p) {
   p.pieces.forEach((it, k) => (it.k = k));
-  const total = p.pieces.length, nx = LIST[(LIST.indexOf(p) + 1) % LIST.length], gal = GALLERY.includes(p.slug);
+  const total = p.pieces.length, ring = FEAT.includes(p) ? FEAT : LIST.filter((q) => !FEAT.includes(q)), nx = ring[(ring.indexOf(p) + 1) % ring.length], gal = GALLERY.includes(p.slug);
   const head = `<header class="pj-h"><h1 data-vt>${esc(p.title)}</h1>
-    ${p.client && p.client !== "Personal" ? `<div class="f"><span class="dim">Client</span><span>${esc(p.client)}</span></div>` : "<div></div>"}
+    ${p.kind === "Short film" ? `<div class="f"><span class="dim">Short film</span><span>${[p.year, p.runtime].filter(Boolean).map(esc).join(" · ")}</span></div>` : p.client && p.client !== "Personal" ? `<div class="f"><span class="dim">Client</span><span>${esc(p.client)}</span></div>` : "<div></div>"}
     <p>${esc(p.blurb || "")}</p></header>`;
   let body;
   if (gal) {
@@ -344,11 +361,11 @@ if (!touch) {
   // everything moves by transform only, so nothing on the page has to lay out again while you move: light and quick
   const M = { rows: null, box: null };
   const menuMeasure = () => {
-    const rows = $$("a", list); if (home.hidden || !rows.length) return;
+    const rows = $$("a[data-i]", list); if (home.hidden || !rows.length) return;
     rows.forEach((a) => { a.style.transform = ""; $(".t", a).style.transform = ""; $(".n", a).style.transform = ""; const k = $(".k", a); if (k) k.style.transform = ""; $$(".vl", a).forEach((l) => (l.style.transform = "")); });
     const q = list.getBoundingClientRect(); M.box = { l: q.left, r: q.right, t: q.top, b: q.bottom }; M.cx = q.left + q.width / 2;
-    M.rows = rows.map((a) => { const r = a.getBoundingClientRect(), t = $(".t", a); return { a, t, n: $(".n", a), k: $(".k", a), y: r.top + r.height / 2, h: r.height, w: t.offsetWidth, th: t.offsetHeight, g: 0,
-      ls: $$(".vl", a).map((l) => { const b = l.getBoundingClientRect(); return { l, k: 0, rx: b.left + b.width / 2 - M.cx }; }) }; });
+    M.rows = rows.map((a) => { const r = a.getBoundingClientRect(), t = $(".t", a), o = HOMEB ? t.getBoundingClientRect().left : M.cx; return { a, t, ox: o, n: $(".n", a), k: HOMEB ? null : $(".k", a), y: r.top + r.height / 2, h: r.height, w: t.offsetWidth, th: t.offsetHeight, g: 0,
+      ls: $$(".vl", a).map((l) => { const b = l.getBoundingClientRect(); return { l, k: 0, rx: b.left + b.width / 2 - o }; }) }; });
   };
   document.fonts.ready.then(() => setTimeout(menuMeasure, 50)); addEventListener("resize", () => setTimeout(menuMeasure, 50));
   addEventListener("routed", () => setTimeout(menuMeasure, 30));
@@ -359,7 +376,7 @@ if (!touch) {
       const B = M.box, near = mx > B.l - 180 && mx < B.r + 180 && my > B.t - 90 && my < B.b + 90, ease = 1 - Math.exp(-dt * 16);
       M.rows.forEach((R) => {
         const d = (my - R.y) / R.h, t = near ? Math.exp(-d * d / .5) : 0; R.g += (t - R.g) * ease;
-        const s = 1 + .26 * R.g, push = R.w * (s - 1) / 2;
+        const s = 1 + (HOMEB ? .14 : .26) * R.g, push = HOMEB ? 0 : R.w * (s - 1) / 2;
         if (Math.abs((R.s || 1) - s) > .001) { R.s = s; R.t.style.transform = `scale(${s.toFixed(4)})`; R.n.style.transform = `translate(${(-push).toFixed(1)}px,-50%)`; if (R.k) R.k.style.transform = `translate(-50%,${(R.th * (s - 1) / 2).toFixed(1)}px)`; }
         // the rows part a little around the one you're on, to make room for its client line
         const part = (gs, i) => gs.slice(0, i).reduce((t, x) => t + x, 0) * 13 - gs.reduce((t, x) => t + x, 0) * 13 / 2 + (R.k ? 0 : 0);
@@ -368,7 +385,7 @@ if (!touch) {
         const wRow = Math.max(R.a.classList.contains("on") ? 560 : 420, 420 + 140 * R.g);
         R.ls.forEach((L) => {
           // letters lift where the pointer is, in place
-          const dx = M.cx + L.rx * s - mx, f = Math.exp(-(dx * dx) / (70 * 70)) * R.g;
+          const dx = R.ox + L.rx * s - mx, f = Math.exp(-(dx * dx) / (70 * 70)) * R.g;
           L.k += (f - L.k) * ease; const sz = 1 + .1 * L.k, w = Math.round(Math.min(640, wRow + 60 * L.k));
           if (Math.abs((L.s || 1) - sz) > .002) { L.s = sz; L.l.style.transform = `scale(${sz.toFixed(3)})`; }
           if (L._w !== w) { L._w = w; L.l.style.fontVariationSettings = `"wght" ${w}`; }
@@ -436,8 +453,9 @@ addEventListener("keydown", (e) => {
 const ct = $("#ct"); let ctOn = false;
 function ctOpen() { ct.hidden = false; requestAnimationFrame(() => ct.classList.add("on")); ctOn = true; }
 function ctClose() { ct.classList.remove("on"); ctOn = false; setTimeout(() => { if (!ctOn) ct.hidden = true; }, 350); }
-$("#ctBtn").onclick = ctOpen; $("#whoBtn").onclick = ctOpen; $("#ctX").onclick = ctClose;
+$("#ctBtn").onclick = ctOpen; $("#whoBtn").onclick = ctOpen; $$("[data-archive]").forEach((b) => (b.onclick = () => { ctOpen(); $("#earlier")?.scrollIntoView({ block: "center" }); })); $("#ctX").onclick = ctClose;
 ct.addEventListener("click", (e) => { if (e.target === ct || e.target.classList.contains("ct-in")) ctClose(); });
+ct.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]')) ctClose(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && ctOn) ctClose(); });
 
 // ---------- the spider, the ship and the creature ----------
