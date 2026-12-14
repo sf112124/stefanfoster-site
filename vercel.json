@@ -44,7 +44,7 @@
   "rewrites": [
     {
       "source": "/:slug(read|avatar|tough-love|jacquemus|archive|summer-of-sport|3d-explorations|relax|coca-cola|gumtree|ai-experiments|la-croisiere|playground|about)",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ]
 }
