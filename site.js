@@ -85,38 +85,110 @@ const layers = FEAT.map((p) => {
   d.innerHTML = p.cover?.v ? `<video muted loop playsinline preload="none" poster="${p.cover.i}" data-src="${p.cover.v}"></video>` : `<img src="${p.cover?.i || ""}" alt="" loading="lazy">`;
   bg.appendChild(d); return d;
 });
-list.innerHTML = `${FEAT.map((p, i) => `<li><a href="${hrefOf(p)}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t" data-vt>${esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")}<li class="ar"><a href="/archive" class="arch">Archive</a></li>`;
-// lower right of the index: what the film under the list is, and the way in
-const info = document.createElement("a"); info.className = "info"; home.appendChild(info);
-const infoOf = (p) => p.kind === "Short film" ? { m: ["Short film", p.runtime].filter(Boolean).join(" · "), a: "Watch film" } : { m: p.client, a: "View project" };
-let cueI = -1, cueV = null;
-function cue(i) {
-  if (i === cueI) return; cueI = i;
-  layers.forEach((l, k) => { l.classList.toggle("on", k === i); const v = $("video", l); if (!v) return; if (k === i) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else setTimeout(() => { if (cueI !== k) v.pause(); }, 400); });
-  cueV = $("video", layers[i]);
-  $$("a[data-i]", list).forEach((a, k) => a.classList.toggle("on", k === i));
-  const p = FEAT[i], o = infoOf(p);
-  info.href = hrefOf(p); info.innerHTML = `<b>${esc(p.title)}</b><span>${esc(o.m || "")}</span><span class="go">${o.a} <i>→</i></span>`;
-  place(i);
+list.innerHTML = `${FEAT.map((p, i) => `<li><a href="${hrefOf(p)}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t">${esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")}<li class="ar"><a href="/archive" class="arch">Archive</a></li>`;
+const rows=$$('a[data-i]',list);
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const mark=document.createElement('div');
+mark.className='reticle';mark.setAttribute('aria-hidden','true');
+mark.innerHTML='<i></i><i></i><i></i><i></i>';
+home.append(mark);
+const meta=document.createElement('a');meta.className='optics';home.append(meta);
+
+let cueI=-1,still=quiet.matches;
+function aim(){
+ if(home.hidden||cueI<0)return;
+ const b=$('.t',rows[cueI]).getBoundingClientRect();
+ const h=Math.min(Math.round(b.height)+14,rows[cueI].offsetHeight-4);
+ const w=Math.round(b.width)+29;
+ Object.assign(mark.style,{left:Math.round((innerWidth-w)/2)+'px',width:w+'px',top:Math.round(b.top+(b.height-h)/2)+'px',height:h+'px'});
 }
-// on a desktop the clip pops up right beside the name you're on, at its own shape
-function place(i) {
-  // wide films fill the screen; tall phone films stand in the middle of it at their own shape
-  const l = layers[i], a = FEAT[i].cover?.a || 16 / 9;
-  if (innerWidth <= 820 || a >= 1) { Object.assign(l.style, { left: "0px", top: "0px", width: "100%", height: "100%" }); return; }
-  const h = innerHeight, w = h * a;
-  Object.assign(l.style, { left: (innerWidth - w) / 2 + "px", top: (innerHeight - h) / 2 + "px", width: w + "px", height: h + "px" });
+function preview(){
+ layers.forEach((l,k)=>{
+  const v=$('video',l);if(!v)return;
+  if(k!==cueI||home.hidden||document.hidden||still){v.pause();return}
+  if(!v.src)v.src=v.dataset.src;v.muted=true;
+  v.play().catch(()=>{});
+ });
 }
-$$("a[data-i]", list).forEach((a) => { a.addEventListener("pointerenter", () => { cue(+a.dataset.i); sound.tick?.(.5, .015); }); });
-// desktops get the contact sheet; phones keep the menu over the work
-cue(0);
-bg.addEventListener("click", () => { const p = FEAT[cueI]; if (p) go(hrefOf(p)); });
-{ let px = 0, py = 0; const drift = () => { if (!home.hidden) { const tx = (mx / innerWidth - .5) * -2.2, ty = (my / innerHeight - .5) * -2.2; px += (tx - px) * .05; py += (ty - py) * .05; bg.style.setProperty("--px", px.toFixed(3) + "%"); bg.style.setProperty("--py", py.toFixed(3) + "%"); } requestAnimationFrame(drift); }; if (!touch) requestAnimationFrame(drift); }
-// phones: the reel turns over on its own
-if (touch) setInterval(() => { if (!home.hidden) cue((cueI + 1) % FEAT.length); }, 4200);
+function cue(i){
+ if(i===cueI)return;
+ cueI=i;
+ const p=FEAT[i];
+ layers.forEach((l,k)=>l.classList.toggle('on',k===i));
+ rows.forEach((a,k)=>a.classList.toggle('on',k===i));
+ meta.href=hrefOf(p);
+ meta.textContent=p.runtime?'Short film  /  '+p.runtime:p.client==='Personal'?'Personal  /  3D':i===4?'Jacquemus × Apple':p.client;
+ meta.setAttribute('aria-label','Open '+p.title);
+ preview();aim();
+}
+let warmedBenji=false;
+function warmBenji(){
+ if(warmedBenji||navigator.connection?.saveData)return;
+ warmedBenji=true;const link=document.createElement('link');link.rel='prefetch';link.href='/benjamins';link.as='document';document.head.append(link);
+}
+function choose(i){ cue(i);if(FEAT[i]?.slug==='les-benjamins')warmBenji() }
+window.addEventListener('load',()=>{if('requestIdleCallback' in window)requestIdleCallback(warmBenji,{timeout:2200});else setTimeout(warmBenji,1800)},{once:true});
+let hold,peeked=false;
+bg.addEventListener('pointerdown',e=>{
+ if(e.button!==0||e.pointerType!=='mouse')return;
+ peeked=false;clearTimeout(hold);hold=setTimeout(()=>{peeked=true;document.body.classList.add('peek')},230)
+});
+function release(){clearTimeout(hold);document.body.classList.remove('peek')}
+window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);window.addEventListener('blur',release);
 
+document.addEventListener('visibilitychange',preview);
+quiet.onchange=()=>{still=quiet.matches;preview()};
+rows.forEach((a,i)=>{
+ a.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')choose(i)});
+ a.addEventListener('focus',()=>choose(i));
+ a.addEventListener('click',()=>choose(i));
+});
+cue(document.referrer.startsWith(location.origin+'/benjamins')?3:0);document.fonts.ready.then(aim);
+new ResizeObserver(aim).observe(list);
+bg.onclick=()=>{if(!peeked)rows[cueI].click();peeked=false};
+let dx=0,dy=0;
+home.addEventListener('pointermove',e=>{
+ if(quiet.matches||e.pointerType!=='mouse')return;
+ dx=(.5-e.clientX/innerWidth)*1.2;dy=(.5-e.clientY/innerHeight)*1.2;
+ bg.style.setProperty('--px',dx+'%');bg.style.setProperty('--py',dy+'%');
+});
+addEventListener('keydown',e=>{
+ if(home.hidden||ctOn||!pl.hidden||e.ctrlKey||e.altKey||e.metaKey||document.documentElement.matches('.flying,.devouring,.crawling'))return;
+ if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();still=!still;preview();return}
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+ e.preventDefault();document.activeElement?.blur();choose((cueI+rows.length+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1))%rows.length)
+ }else if(e.key==='Enter'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();rows[cueI].click()}
+});
+let finger=null;
+home.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1||e.target.closest('button,.optics,.arch')){finger=null;return}
+ finger={y:e.touches[0].clientY,i:cueI}
+},{passive:true});
+home.addEventListener('touchmove',e=>{
+ if(!finger||e.touches.length!==1)return;
+ const delta=finger.y-e.touches[0].clientY;
+ if(Math.abs(delta)<12)return;
+ if(e.cancelable)e.preventDefault();
+ const step=Math.round(delta/Math.max(42,rows[0].offsetHeight));
+ choose(((finger.i+step)%rows.length+rows.length)%rows.length);
+},{passive:false});
+home.addEventListener('touchend',()=>finger=null);
 
-
+let fromFrame;
+function transitionStart(p){
+ fromFrame=null;
+ if(!p||home.hidden||quiet.matches||!FEAT.includes(p))return;
+ cue(FEAT.indexOf(p));fromFrame=mark.getBoundingClientRect();
+}
+function land(){
+ if(!fromFrame)return;
+ const start=fromFrame;fromFrame=null;
+ const media=$('.pc .pm',view);if(!media)return;
+ const rect=media.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const clone=mark.cloneNode(true);clone.classList.add('travel');document.body.append(clone);
+ const box=(r,pad)=>({left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+2*pad+'px',height:r.height+2*pad+'px'});
+ clone.animate([{...box(start,0),opacity:1},{...box(rect,9),opacity:1,offset:.8},{...box(rect,9),opacity:0}],{duration:405,easing:'cubic-bezier(.2,.75,.18,1)',fill:'forwards'}).onfinish=()=>clone.remove();
+}
 // ---------- project pages ----------
 let homeY = 0;
 const kindOf = (it) => (it.yt ? "yt" : it.play ? "play" : it.film ? "film" : "img");
@@ -150,19 +222,38 @@ function slate(p, s, it) {
   const sub = [s.sec?.text, head ? it?.caption : "", it?.stat].filter(Boolean);
   return `<div class="slate"><div class="sl-l"><span>${esc(title)}</span>${sub.map((x) => `<span class="dim${x.length > 46 ? " prose" : ""}">${esc(x)}</span>`).join("")}</div></div>`;
 }
+function plates(p){
+ const fashion=p.slug==='jacquemus'||p.slug==='la-croisiere';
+ const poster=(it)=>piece(it,'plate').replace('</figure>',(it.caption||it.stat?'<figcaption><span>'+esc(it.caption||'')+'</span>'+(it.stat?'<span class="metric">'+esc(it.stat)+'</span>':'')+'</figcaption>':'')+'</figure>');
+ if(fashion){
+  const first=p.pieces.filter(x=>x.sec?.head!=='AI commissions'),commission=p.pieces.filter(x=>x.sec?.head==='AI commissions');
+  const section=(arr,n,label,credit)=>'<section data-n="'+n+'" class="edition"><div class="reelset" style="--count:'+arr.length+'">'+arr.map(poster).join('')+'</div><div class="imprint"><h2>'+label+'</h2><span>'+credit+'</span></div></section>';
+  return section(first,1,'La Croisière','Jacquemus × Apple. Shot on iPhone. Social films with The Butter Service.')+(commission.length?section(commission,2,'AI commissions','Films for Jacquemus on TikTok.'):'')
+ }
+ return '<section class="plates" data-n="1">'+p.pieces.map(poster).join('')+'</section>'
+}
+function arrangePlates(){
+ const wall=$('.plates',view);
+ if(!wall)return;
+ const tiles=$$('.plate',wall),sport=wall.closest('.pj').dataset.slug==='summer-of-sport',narrow=wall.clientWidth<650;
+ const pattern=sport?(narrow?[1,1,1,1,1,1,1,2,1]:[1,2,2,2,3]):(narrow?[2,2,2,2,2]:[3,3,4]);
+ const gap=parseFloat(getComputedStyle(wall).columnGap);
+ for(let i=0,j=0;i<tiles.length;j++){
+   const batch=tiles.slice(i,i+(pattern[j]||2)),ratio=t=>+t.style.getPropertyValue('--a');
+   const unit=(wall.getBoundingClientRect().width-gap*(batch.length-1)-.15)/batch.reduce((sum,t)=>sum+ratio(t),0);
+   batch.forEach(t=>t.style.width=(unit*ratio(t))+'px');i+=batch.length;
+ }
+}
 function renderProject(p) {
   p.pieces.forEach((it, k) => (it.k = k));
   const total = p.pieces.length, ring = FEAT.includes(p) ? FEAT : LIST.filter((q) => !FEAT.includes(q)), nx = ring[(ring.indexOf(p) + 1) % ring.length], gal = GALLERY.includes(p.slug);
-  const head = `<header class="pj-h"><h1 data-vt>${esc(p.title)}</h1>
+  const isShort=p.kind==="Short film";
+  const art=gal||p.slug==='jacquemus',fashion=['jacquemus','la-croisiere'].includes(p.slug);
+  const head = art ? `<header class="pj-h"><h1>${esc(p.title)}</h1>${p.slug==='summer-of-sport'?'<div class="f">Apple · iPad</div>':''}</header>` : `<header class="pj-h"><h1>${esc(p.title)}</h1>
     ${p.kind === "Short film" ? `<div class="f"><span class="dim">Short film</span><span>${[p.year, p.runtime].filter(Boolean).map(esc).join(" · ")}</span></div>` : p.client && p.client !== "Personal" ? `<div class="f"><span class="dim">Client</span><span>${esc(p.client)}</span></div>` : "<div></div>"}
     <p>${esc(p.blurb || "")}</p></header>`;
   let body;
-  if (gal) {
-    // the old layout: sections, and rows of pictures at their own shapes, as tall as the screen allows
-    const groups = []; p.pieces.forEach((it) => { const g = groups[groups.length - 1]; if (!g || g.sec !== it.sec) groups.push({ sec: it.sec, items: [it] }); else g.items.push(it); });
-    body = groups.map((g, k) => `<section class="grp" data-n="${k + 1}">${g.sec ? `<div class="gh"><h2>${esc(g.sec.head)}</h2>${g.sec.text ? `<p class="dim prose">${esc(g.sec.text)}</p>` : ""}</div>` : ""}
-      <div class="gm${g.items.every(portrait) ? " tall" : ""}">${g.items.map((it) => piece(it, "tile").replace("</figure>", `<figcaption>${it.caption ? `<span>${esc(it.caption)}</span>` : ""}${it.stat ? `<span class="dim">${esc(it.stat)}</span>` : ""}</figcaption></figure>`)).join("")}</div></section>`).join("");
-  } else {
+  if(art)body=plates(p);else {
     const SC = screens(p), NS = SC.length;
     // each section opens with a chapter line: its number, a rule, the project and how far through you are
     const ch = (k) => `<div class="ch"><span>${esc(p.title)}</span><i></i><span>${pad(k + 1)} / ${pad(NS)}</span></div>`;
@@ -177,31 +268,18 @@ function renderProject(p) {
           </section>`;
       }
       const it = s.items[0];
-      const strip = s.extra ? `<div class="stills" style="--c:${Math.max(8, s.extra.length)}">${s.extra.map((x) => `<figure class="pc still k-img" data-k="${x.k}" style="--ar:${x.w && x.h ? (x.w / x.h).toFixed(4) : "1.7778"}"><span class="pm"><img src="${x.smu}" alt="" loading="lazy" decoding="async"></span></figure>`).join("")}</div>` : "";
-      return `<section class="scr one${portrait(it) ? " tall" : ""}" data-n="${k + 1}">${ch(k)}${piece(it)}${slate(p, s, it, total)}${strip}</section>`;
+      const strip = s.extra ? `<div class="stills" role="group" aria-label="${esc(p.title)} stills" style="--c:${s.extra.length}">${s.extra.map((x,j) => `<button type="button" class="pc still k-img" data-k="${x.k}" aria-label="Preview still ${j+1} of ${s.extra.length}" style="--ar:${x.w && x.h ? (x.w / x.h).toFixed(4) : "1.7778"}"><span class="pm"><img src="${x.smu || x.still}" alt="" loading="lazy" decoding="async"></span></button>`).join("")}</div>` : "";
+      return `<section class="scr one${portrait(it) ? " tall" : ""}" data-n="${k + 1}">${ch(k)}${piece(it)}${strip && p.kind==="Short film" ? "" : slate(p, s, it, total)}${strip}</section>`;
     }).join("");
   }
-  const nxt = `<section class="nx"><a href="${hrefOf(nx)}"><span class="dim">Next</span><b data-vt>${esc(nx.title)}</b><i>→</i></a></section>`;
-  view.innerHTML = `<article class="pj${gal ? " gal" : ""}" data-slug="${p.slug}">${head}${body}${nxt}</article>`;
-  view.scrollTop = 0; justify(); wire(p); settle(view); where(p);
+  const nxt = `<footer class="nx"><a href="${hrefOf(nx)}" aria-label="Next: ${esc(nx.title)}"><span>Next</span><i aria-hidden="true">→</i></a></footer>`;
+  view.innerHTML = `<article class="pj${art ? " portfolio"+(fashion?" fashion":"") : ""}${isShort ? " screening":""}" data-slug="${p.slug}">${head}${body}${art&&!fashion&&p.blurb?`<p class="plate-note">${esc(p.blurb)}</p>`:""}${nxt}</article>`;
+  if(isShort){const film=$('.screening',view);film.querySelector('.nx').before($('.pj-h p',film));}
+  view.scrollTop = 0; justify(); wire(p); installPrints(p); settle(view); where(p);
   document.title = `${p.title} — Stefan Foster`;
 }
 // gallery rows: pictures at their own shapes, edges flush, never taller than most of the screen
-function justify() {
-  $$(".gm", view).forEach((row) => {
-    const tiles = [...row.children], W = row.clientWidth, gap = parseFloat(getComputedStyle(row).columnGap) || 12;
-    const A = (t) => +t.style.getPropertyValue("--a"), hOf = (ts) => (W - gap * (ts.length - 1) - 1) / ts.reduce((a, t) => a + A(t), 0);
-    if (innerWidth < 820) { tiles.forEach((t) => (t.style.width = "100%")); return; }
-    const maxH = innerHeight * .78;
-    // the first picture leads on a row of its own, as big as the page allows
-    if (tiles.length > 1 && row === $(".gm", view) && $(".pj", view)?.dataset.slug === "summer-of-sport") { const t0 = tiles[0]; t0.style.width = `${(A(t0) * Math.min(hOf([t0]), innerHeight * .9)).toFixed(1)}px`; }
-    for (let k = tiles.length > 1 && row === $(".gm", view) && $(".pj", view)?.dataset.slug === "summer-of-sport" ? 1 : 0; k < tiles.length;) {
-      const line = [tiles[k++]];
-      while (k < tiles.length && hOf(line) > maxH && hOf([...line, tiles[k]]) >= maxH * .6) line.push(tiles[k++]);
-      const h = Math.min(hOf(line), maxH); line.forEach((t) => (t.style.width = `${(A(t) * h).toFixed(1)}px`));
-    }
-  });
-}
+function justify(){arrangePlates()}
 addEventListener("resize", () => { if (!view.hidden) justify(); else { const i = cueI; cueI = -1; cue(Math.max(0, i)); } });
 const tio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("shown"); tio.unobserve(e.target); } }), { threshold: .12 });
 // previews: the films whose thumbnails are in the middle of the screen play a few silent seconds of themselves
@@ -217,6 +295,23 @@ const pvRun = (el, on) => {
 function previews(p) {
   pvIO?.disconnect(); pvIn.clear();
   $$(".pc:not(.still)", view).forEach((el) => { const it = p.pieces[+el.dataset.k]; if (it?.film && it.loop && !it.gif) el.dataset.pv = it.loop; });
+  if(p.slug==='jacquemus'||p.slug==='la-croisiere'){
+    const clips=$$('.plate[data-pv]',view);
+    let selected=null;
+    function select(el){
+      if(el===selected)return;
+      if(selected){pvRun(selected,false);pvIn.delete(selected)}
+      selected=el;
+      if(el){pvIn.add(el);if(pl.hidden&&!quiet.matches)pvRun(el,true)}
+    }
+    const visible=new Set();
+    pvIO=new IntersectionObserver(entries=>{
+      entries.forEach(e=>e.isIntersecting?visible.add(e.target):visible.delete(e.target));
+      if(!visible.has(selected))select(clips.find(el=>visible.has(el))||null);
+    },{root:view,rootMargin:'-12% 0px -12% 0px'});
+    clips.forEach(el=>{pvIO.observe(el);el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')select(el)});el.addEventListener('focus',()=>select(el))});
+    return;
+  }
   pvIO = new IntersectionObserver((es) => es.forEach((e) => { e.isIntersecting ? pvIn.add(e.target) : pvIn.delete(e.target); pvRun(e.target, e.isIntersecting && !document.documentElement.classList.contains("playing")); }), { root: view, rootMargin: "-30% 0px -30% 0px" });
   $$(".pc[data-pv]", view).forEach((el) => pvIO.observe(el));
 }
@@ -225,7 +320,7 @@ new MutationObserver(() => { const on = document.documentElement.classList.conta
 function wire(p) {
   previews(p);
   $$(".tile", view).forEach((t) => tio.observe(t));
-  $$(".pc", view).forEach((el) => el.addEventListener("click", () => { const it = p.pieces[+el.dataset.k]; if (!it) return; if (it.play) { location.href = it.play; return; } plOpen(p, it.k); }));
+  $$(".pc:not(.still)", view).forEach((el) => el.addEventListener("click", () => { const it = p.pieces[+el.dataset.k]; if (!it) return; if (it.play) { location.href = it.play; return; } plOpen(p, it.k); }));
   // strips: the page scrolls on down as normal; arrows (or a sideways swipe) move along the strip
   $$(".strip", view).forEach((st) => { const tr = $(".track", st);
     ["prev", "next"].forEach((d) => { const b = document.createElement("button"); b.type = "button"; b.className = "st-" + d; b.textContent = d === "next" ? "→" : "←"; b.setAttribute("aria-label", d);
@@ -237,9 +332,83 @@ function wire(p) {
     $$(".cell", tr).forEach((c) => io.observe(c)); });
   fitStills(); vtMeasure();
 }
-// a strip of stills runs exactly as wide as the film above it
-// stills run the full width of the screen, edge margin to edge margin
-function fitStills() {}
+function libraryIndex(p,article){
+ if(p.slug!=='archive')return;
+ const sections=$$('.scr',article);
+ const menu=document.createElement('nav');menu.className='contact-index';menu.setAttribute('aria-label','Archive chapters');
+ sections.forEach((section,n)=>{
+   const item=p.pieces[+$('.pc',section).dataset.k];
+   const jump=document.createElement('button');
+   const title=item.sec?.head||item.caption||p.title;
+   jump.innerHTML='<span><img alt="" loading="lazy" src="'+esc(item.smu||item.still)+'"></span><small>'+pad(n+1)+'</small><b>'+esc(title)+'</b>';
+   jump.onclick=()=>{section.scrollIntoView({block:'start',behavior:quiet.matches?'instant':'smooth'});$('.pc',section).focus({preventScroll:true})};
+   menu.append(jump);
+   const back=document.createElement('button');back.className='return-archive';back.innerText='Archive ↑';back.onclick=()=>{view.scrollTo({top:0,behavior:quiet.matches?'instant':'smooth'});jump.focus({preventScroll:true})};section.append(back);
+ });
+ $('.pj-h',article).after(menu);
+}
+function installPrints(p){
+ const article=$('.pj',view);libraryIndex(p,article);
+ const lead=$('.pc .pm img',article);
+ if(lead){lead.loading='eager';lead.fetchPriority='high'}
+ const hero=$('.pj-h + .scr.one > .pc',article);
+ if(hero && !article.classList.contains("screening") && !hero.closest('.tall')){
+   const align=()=>article.style.setProperty('--movie',hero.getBoundingClientRect().width+'px');
+   align();
+ }
+ $$('.pc:not(.still)',article).forEach(el=>{
+   el.tabIndex=0;el.setAttribute('role','button');
+   const it=p.pieces[+el.dataset.k];
+   el.setAttribute('aria-label',(el.dataset.cur?'Play ':'Open ')+(it?.caption||it?.sec?.head||p.title));
+   el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();el.click()}};
+ });
+ $$('.stills',article).forEach(strip=>{
+  const movie=strip.parentElement.querySelector(':scope > .pc'), box=$('.pm',movie);
+  let active=null;
+  function clear(){
+   if(active)active.classList.remove('chosen');active=null;
+   box.querySelector('.proof')?.remove();
+  }
+  function show(el){
+   if(!pl.hidden||el===active)return;
+   if(active)active.classList.remove('chosen');active=el;el.classList.add('chosen');
+   const im=new Image();im.alt='';im.className='proof in';
+   im.src=$('img',el).src;
+   const old=box.querySelector('.proof');if(old)old.replaceWith(im);else box.append(im);
+   const full=new Image();full.decoding="async";full.src=p.pieces[el.dataset.k].still;
+   full.decode().then(()=>{if(active===el&&im.isConnected)im.src=full.src}).catch(()=>{});
+  }
+  $$('.still',strip).forEach(el=>{
+   el.onpointerenter=e=>{if(e.pointerType==='mouse')show(el)};
+   el.onfocus=()=>{if(el.matches(':focus-visible'))show(el)};
+   el.onblur=()=>{if(active===el)clear()};
+   el.onclick=e=>{
+    if(e.pointerType==='mouse' && e.detail!==0){show(el);return}
+    if(active===el)clear();else show(el)
+   };
+  });
+  strip.onpointerleave=e=>{if(e.pointerType==='mouse')clear()};
+  movie.addEventListener('click',clear,true);
+ });
+}
+function fitStills() {
+ const screen=$('.screening',view);
+ if(screen){
+  const movie=$('.scr.one > .pc',screen),strip=$('.stills',screen);
+  if(!movie || !strip)return;
+  const left=screen.getBoundingClientRect().left,frame=movie.getBoundingClientRect(),rail=strip.getBoundingClientRect();
+  screen.style.setProperty('--frame-left',(frame.left-left)+'px');
+  screen.style.setProperty('--frame-width',frame.width+'px');
+  screen.style.setProperty('--strip-centre',(rail.left+rail.width/2-left)+'px');
+  return;
+ }
+ const hero=$('.pj-h + .scr.one:not(.tall) > .pc',view);
+ if(hero)hero.closest('.pj').style.setProperty('--movie',hero.getBoundingClientRect().width+'px');
+ $$(".stills",view).forEach(strip=>{
+  const movie=strip.parentElement.querySelector(':scope > .pc');
+  if(movie)strip.style.width=movie.getBoundingClientRect().width+'px';
+ });
+}
 addEventListener("resize", () => { if (!view.hidden) fitStills(); });
 
 // ---------- the theatre: click a piece and it lifts out of the page, the page dims behind it. In a series, the
@@ -253,7 +422,7 @@ document.body.appendChild(pl);
 const thRail = $(".pl-rail", pl); let plP = null, thS = [], thI = 0, plV = null, thIdle = 0, thEls = [], thOrigin = null;
 // the series: the other pieces in the same section (or the same run of phone films)
 // a film opens on its own (or with its sister films); its stills page through together, separately
-const seriesOf = (p, it) => p.pieces.filter((x) => !x.play && x.sec === it.sec && !!x.strip === !!it.strip);
+const seriesOf = (p, it) => p.pieces.filter((x) => !x.play && ((p.slug==="jacquemus"||p.slug==="la-croisiere") ? (x.sec?.head==="AI commissions")===(it.sec?.head==="AI commissions") : x.sec === it.sec) && !!x.strip === !!it.strip);
 // where each piece sits: the current one as big as the screen allows, its neighbours smaller at the sides
 function thBox(it) { const W = innerWidth, H = innerHeight, a = it.w / it.h, mw = W * (thS.length > 1 ? .8 : .95), mh = H - 150; let w = mw, h = w / a; if (h > mh) { h = mh; w = h * a; } return { w, h }; }
 function thPlace(animate = true) {
@@ -307,19 +476,19 @@ function endCard(it) {
     const a = $(".nf", d); if (a) a.onclick = (e) => { e.preventDefault(); d.remove(); plHide(); setTimeout(() => go(hrefOf(nx)), 450); };
   }, 900);
 }
-function thStep(d) { const n = Math.max(0, Math.min(thS.length - 1, thI + d)); if (n === thI) return; thI = n; thPlace(true); thShow(); }
+function thStep(d) { const n = Math.max(0, Math.min(thS.length - 1, thI + d)); if (n === thI) return; thI = n; thPlace(true); thShow(); const target=view.querySelector(`.stills [data-k="${thS[n]?.k}"]`); if(target)target.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"}); }
 function thUi() { if (!plV) return; $(".pl-pp", pl).textContent = plV.paused ? "Play" : "Pause"; $(".pl-snd", pl).textContent = plV.muted ? "Sound off" : "Sound on"; }
 const thToggle = () => { if (!plV) return; plV.paused ? plV.play() : plV.pause(); };
 function plHide() {
-  if (pl.hidden) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (pl.hidden || pl.dataset.closing) return; pl.dataset.closing="1"; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $$("video", thRail).forEach((v) => v.pause());
   // settle back into the page where it came from
   const k = thS[thI]?.k, src = $(`.pc[data-k="${k}"] .pm`, view), r = src?.getBoundingClientRect(), el = thEls[thI];
   pl.classList.remove("open");
   if (r && el) { const b = thBox(thS[thI]); el.style.transformOrigin = "0 0"; el.style.transform = `translate(${r.left}px,${r.top}px) scale(${r.width / b.w})`; }
-  setTimeout(() => { pl.hidden = true; thRail.innerHTML = ""; thEls = []; plV = null; document.documentElement.classList.remove("playing"); }, 420);
+  setTimeout(() => { delete pl.dataset.closing; pl.hidden = true; thRail.innerHTML = ""; thEls = []; plV = null; document.documentElement.classList.remove("playing"); }, 360);
 }
-const plClose = () => { if (pl.hidden) return; if (history.state?.pl) history.back(); else plHide(); };
+const plClose = () => { if (pl.hidden) return; plHide(); if (history.state?.pl) history.back(); };
 let playerBack = false;
 addEventListener("popstate", () => { if (!pl.hidden) { playerBack = true; plHide(); } });
 addEventListener("resize", () => { if (!pl.hidden) thPlace(false); });
@@ -374,47 +543,7 @@ if (!touch) {
   };
   requestAnimationFrame(vtLoop);
 
-  // ---------- the menu breathes like the old index: the names near the pointer swell, gradually, with no steps between
-  // rows; letters lean away from the pointer and thicken as it passes ----------
-  // everything moves by transform only, so nothing on the page has to lay out again while you move: light and quick
-  const M = { rows: null, box: null };
-  const menuMeasure = () => {
-    const rows = $$("a[data-i]", list); if (home.hidden || !rows.length) return;
-    rows.forEach((a) => { a.style.transform = ""; $(".t", a).style.transform = ""; $(".n", a).style.transform = ""; const k = $(".k", a); if (k) k.style.transform = ""; $$(".vl", a).forEach((l) => (l.style.transform = "")); });
-    const q = list.getBoundingClientRect(); M.box = { l: q.left, r: q.right, t: q.top, b: q.bottom }; M.cx = q.left + q.width / 2;
-    M.rows = rows.map((a) => { const r = a.getBoundingClientRect(), t = $(".t", a), o = HOMEB ? t.getBoundingClientRect().left : M.cx; return { a, t, ox: o, n: $(".n", a), k: HOMEB ? null : $(".k", a), y: r.top + r.height / 2, h: r.height, w: t.offsetWidth, th: t.offsetHeight, g: 0,
-      ls: $$(".vl", a).map((l) => { const b = l.getBoundingClientRect(); return { l, k: 0, rx: b.left + b.width / 2 - o }; }) }; });
-  };
-  document.fonts.ready.then(() => setTimeout(menuMeasure, 50)); addEventListener("resize", () => setTimeout(menuMeasure, 50));
-  addEventListener("routed", () => setTimeout(menuMeasure, 30));
-  let mlast = performance.now();
-  const menuLoop = (now) => {
-    const dt = Math.min(.05, (now - mlast) / 1000); mlast = now;
-    if (!home.hidden && M.rows) {
-      const B = M.box, near = mx > B.l - 180 && mx < B.r + 180 && my > B.t - 90 && my < B.b + 90, ease = 1 - Math.exp(-dt * 16);
-      M.rows.forEach((R) => {
-        const d = (my - R.y) / R.h, t = near ? Math.exp(-d * d / .5) : 0; R.g += (t - R.g) * ease;
-        const s = 1 + (HOMEB ? .14 : .26) * R.g, push = HOMEB ? 0 : R.w * (s - 1) / 2;
-        if (Math.abs((R.s || 1) - s) > .001) { R.s = s; R.t.style.transform = `scale(${s.toFixed(4)})`; R.n.style.transform = `translate(${(-push).toFixed(1)}px,-50%)`; if (R.k) R.k.style.transform = `translate(-50%,${(R.th * (s - 1) / 2).toFixed(1)}px)`; }
-        // the rows part a little around the one you're on, to make room for its client line
-        const part = (gs, i) => gs.slice(0, i).reduce((t, x) => t + x, 0) * 13 - gs.reduce((t, x) => t + x, 0) * 13 / 2 + (R.k ? 0 : 0);
-        const gs = M.rows.map((x) => (x.k ? x.g : x.g * .4)), off = part(gs, M.rows.indexOf(R)) + gs[M.rows.indexOf(R)] * 13 / 2 - 13 * R.g / 2;
-        if (Math.abs((R.o || 0) - off) > .05) { R.o = off; R.a.style.transform = `translateY(${off.toFixed(1)}px)`; }
-        const wRow = Math.max(R.a.classList.contains("on") ? 560 : 420, 420 + 140 * R.g);
-        R.ls.forEach((L) => {
-          // letters lift where the pointer is, in place
-          const dx = R.ox + L.rx * s - mx, f = Math.exp(-(dx * dx) / (70 * 70)) * R.g;
-          L.k += (f - L.k) * ease; const sz = 1 + .1 * L.k, w = Math.round(Math.min(640, wRow + 60 * L.k));
-          if (Math.abs((L.s || 1) - sz) > .002) { L.s = sz; L.l.style.transform = `scale(${sz.toFixed(3)})`; }
-          if (L._w !== w) { L._w = w; L.l.style.fontVariationSettings = `"wght" ${w}`; }
-        });
-      });
-    }
-    requestAnimationFrame(menuLoop);
-  };
-  requestAnimationFrame(menuLoop);
 }
-
 // ---------- where you are: the project and section show small in the header once the title has scrolled away ----------
 const whereEl = document.createElement("div"); whereEl.className = "where"; $(".top").insertBefore(whereEl, $(".nav"));
 let whereIO = null;
@@ -445,7 +574,7 @@ function route() {
   if (h === "about") { history.replaceState(null, "", "/"); ctOpen(); h = ""; }
   if (!pl.hidden) plHide();
   // one short fade carries you between the index and a project, both ways
-  if (booted) { document.body.classList.add("swap"); clearTimeout(swapT); swapT = setTimeout(() => { apply(p); requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("swap"))); }, 240); }
+  if (booted) { transitionStart(p); document.body.classList.add("swap"); clearTimeout(swapT); swapT = setTimeout(() => { apply(p); requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("swap"))); }, 240); }
   else { booted = true; apply(p); }
 }
 let booted = false, swapT = 0;
@@ -455,7 +584,7 @@ function apply(p) {
     if (!home.hidden) homeY = scrollY;
     home.hidden = true; view.hidden = false; document.body.classList.add("viewing");
     $$("video", bg).forEach((v) => v.pause());
-    renderProject(p);
+    renderProject(p); requestAnimationFrame(land);
   } else {
     view.hidden = true; view.innerHTML = ""; home.hidden = false; document.body.classList.remove("viewing");
     { const i = cueI; cueI = -1; cue(Math.max(0, i)); } vtMeasure();
@@ -475,7 +604,7 @@ addEventListener("popstate", () => { if (pl.hidden && !playerBack) route(); play
 document.addEventListener("click", (e) => { const a = e.target.closest("a[data-home]"); if (!a) return; e.preventDefault(); if (location.hash || location.pathname !== "/") { history.pushState(null, "", "/"); route(); } });
 // keys: up and down step through the screens, space plays with sound
 addEventListener("keydown", (e) => {
-  if (view.hidden || !pl.hidden || document.documentElement.classList.contains("playing") || e.metaKey || e.ctrlKey || document.documentElement.matches(".flying,.devouring")) return;
+  if ((view.hidden && !document.body.classList.contains("swap")) || !pl.hidden || document.documentElement.classList.contains("playing") || e.metaKey || e.ctrlKey || document.documentElement.matches(".flying,.devouring")) return;
   if (e.key === "Escape" && !ctOn) { history.pushState(null, "", "/"); route(); }
 });
 
@@ -532,3 +661,4 @@ addEventListener("routed", () => { if (!touch) setTimeout(() => crawler.leap("bo
 
 route();
 settle(document);
+
