@@ -20,7 +20,7 @@ export const PROJECTS = [
   },
   {
     slug: "avatar", title: "Avatar", client: "Short film", kind: "Short film", media: "ai-experiments", year: 2026,
-    blurb: "Sometimes you need to leave your body.",
+    blurb: "An overworked salaryman escapes his life with an avatar that’s nothing like him.",
     items: [
       { file: "avatar.mov" },
       { strip: "av-01.webp", sm: "av-01-sm.webp", w: 1920, h: 1080 },
@@ -70,7 +70,7 @@ export const PROJECTS = [
   },
   {
     slug: "archive", title: "Archive", client: "Personal", kind: "Archive", media: "ai-experiments",
-    blurb: "Everything else.",
+    blurb: "More things I’ve made, old and new.",
     items: [
       { head: "Anywhere" },
       { file: "anywhere.mp4" },
@@ -95,7 +95,7 @@ export const PROJECTS = [
       { file: "zombie-movie_compressed.mp4" },
       { head: "Samurai Bounty Hunter" },
       { file: "samurai-bounty-hunter.mp4" },
-      { head: "100 million Goat", text: "Before AI video was everywhere, I faked a goat on a power line. 101M views, 160K followers, and the Daily Mail thought it was real." },
+      { head: "100 million Goat", text: "Before AI video was everywhere, I faked a goat standing on a power line. It got 101M views on TikTok, I gained 160K followers, and the Daily Mail thought it was real." },
       { file: "All-that-for-a-snack--7489488781532302614.mp4", caption: "Original video: All that for a snack?", stat: "101M views, 2.1M shares" },
     ],
   },
@@ -157,7 +157,7 @@ export const PROJECTS = [
       { file: "grow.mp4" },
       { head: "Samurai Bounty Hunter" },
       { file: "samurai-bounty-hunter.mp4" },
-      { head: "100 million Goat", text: "Before AI video was everywhere, I faked a goat on a power line. 101M views, 160K followers, and the Daily Mail thought it was real." },
+      { head: "100 million Goat", text: "Before AI video was everywhere, I faked a goat standing on a power line. It got 101M views on TikTok, I gained 160K followers, and the Daily Mail thought it was real." },
       { file: "All-that-for-a-snack--7489488781532302614.mp4", caption: "Original video: All that for a snack?", stat: "101M views, 2.1M shares" },
     ],
   },
