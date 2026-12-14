@@ -249,7 +249,7 @@ function renderProject(p) {
   const total = p.pieces.length, ring = FEAT.includes(p) ? FEAT : LIST.filter((q) => !FEAT.includes(q)), nx = ring[(ring.indexOf(p) + 1) % ring.length], gal = GALLERY.includes(p.slug);
   const isShort=p.kind==="Short film";
   const art=gal||p.slug==='jacquemus',fashion=['jacquemus','la-croisiere'].includes(p.slug);
-  const head = art ? `<header class="pj-h"><h1>${esc(p.title)}</h1>${p.slug==='summer-of-sport'?'<div class="f">Apple · iPad</div>':''}</header>` : `<header class="pj-h"><h1>${esc(p.title)}</h1>
+  const head = art ? `<header class="pj-h"><h1>${esc(p.title)}</h1>${p.slug==='summer-of-sport'?'<div class="f">Apple · iPad</div>':''}${!fashion&&p.blurb?`<p class="lead">${esc(p.blurb)}</p>`:''}</header>` : `<header class="pj-h"><h1>${esc(p.title)}</h1>
     ${p.kind === "Short film" ? `<div class="f"><span class="dim">Short film</span><span>${[p.year, p.runtime].filter(Boolean).map(esc).join(" · ")}</span></div>` : p.client && p.client !== "Personal" ? `<div class="f"><span class="dim">Client</span><span>${esc(p.client)}</span></div>` : "<div></div>"}
     <p>${esc(p.blurb || "")}</p></header>`;
   let body;
@@ -273,7 +273,7 @@ function renderProject(p) {
     }).join("");
   }
   const nxt = `<footer class="nx"><a href="${hrefOf(nx)}" aria-label="Next: ${esc(nx.title)}"><span>Next</span><i aria-hidden="true">→</i></a></footer>`;
-  view.innerHTML = `<article class="pj${art ? " portfolio"+(fashion?" fashion":"") : ""}${isShort ? " screening":""}" data-slug="${p.slug}">${head}${body}${art&&!fashion&&p.blurb?`<p class="plate-note">${esc(p.blurb)}</p>`:""}${nxt}</article>`;
+  view.innerHTML = `<article class="pj${art ? " portfolio"+(fashion?" fashion":"") : ""}${isShort ? " screening":""}" data-slug="${p.slug}">${head}${body}${nxt}</article>`;
   if(isShort){const film=$('.screening',view);film.querySelector('.nx').before($('.pj-h p',film));}
   view.scrollTop = 0; justify(); wire(p); installPrints(p); settle(view); where(p);
   document.title = `${p.title} — Stefan Foster`;
