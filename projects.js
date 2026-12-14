@@ -20,7 +20,7 @@ export const PROJECTS = [
   },
   {
     slug: "avatar", title: "Avatar", client: "Short film", kind: "Short film", media: "ai-experiments", year: 2026,
-    blurb: "A burnt-out salaryman swaps his body for an alien one and finally lets go.",
+    blurb: "Sometimes you need to leave your body.",
     items: [
       { file: "avatar.mov" },
       { strip: "av-01.webp", sm: "av-01-sm.webp", w: 1920, h: 1080 },
@@ -70,7 +70,7 @@ export const PROJECTS = [
   },
   {
     slug: "archive", title: "Archive", client: "Personal", kind: "Archive", media: "ai-experiments",
-    blurb: "Toys, tests, short films, internet experiments and earlier campaigns.",
+    blurb: "Everything else.",
     items: [
       { head: "Anywhere" },
       { file: "anywhere.mp4" },
@@ -84,10 +84,10 @@ export const PROJECTS = [
       { file: "grow.mp4" },
       { head: "Coca-Cola", text: "Coca-Cola’s taste is beyond words, so we didn’t use any. Just Ahhh. Oooh. Yeah." },
       { yt: { id: "eOMhOjgNd7Q", title: "Open that Coca-Cola", note: "Music by Tyler, The Creator" }, still: "media/coca-cola/still-1.webp" },
-      { head: "Gumtree", row: true, text: "Good finds sell themselves. A few simple spots to get this point across." },
+      { head: "Gumtree", row: true, text: "Good finds sell themselves." },
       { yt: { id: "_A4Pxa-0Kbs", title: "Good Finds. No Salespeople." }, still: "media/gumtree/no-salespeople.jpg" },
       { yt: { id: "QbT5nFPbDBE", title: "Good Finds. No Fanfare." } },
-      { head: "#Relax", text: "Apple. Working with creators to bring Apple’s Relax platform to social." },
+      { head: "#Relax", text: "Relax, it’s iPhone. Made with creators." },
       { from: "relax", file: "-Ad-AirPods-Camera-Remote-on-iPhone-17---apple-Every-moment-is-ico...-7643506553223417109.mp4", caption: "AirPods Camera Remote on iPhone 17 🛞✨ with @sedjropointelle", stat: "3.5M organic views" },
       { from: "relax", file: "-Ad-Dual-Capture-on-IPhone-17-Pro--apple--7647243973827857697.mp4", caption: "Dual Capture on iPhone 17 Pro 🐄 with @plumesofficiel", stat: "3.3M organic views" },
       { from: "relax", file: "-Ad-What-I-hear-when-an-iPhone-17-tumbles--apple--7642352242091166998.mp4", caption: "What I hear when an iPhone 17 tumbles ✩ with @solvofficial", stat: "3.2M organic views" },
@@ -95,7 +95,7 @@ export const PROJECTS = [
       { file: "zombie-movie_compressed.mp4" },
       { head: "Samurai Bounty Hunter" },
       { file: "samurai-bounty-hunter.mp4" },
-      { head: "100 million Goat", text: "Before AI video was everywhere, I faked a goat standing on a power line. A few weeks later the goat had 101M views on TikTok, I’d gained 160K followers, and the Daily Mail thought it was real." },
+      { head: "100 million Goat", text: "Before AI video was everywhere, I faked a goat on a power line. 101M views, 160K followers, and the Daily Mail thought it was real." },
       { file: "All-that-for-a-snack--7489488781532302614.mp4", caption: "Original video: All that for a snack?", stat: "101M views, 2.1M shares" },
     ],
   },
@@ -157,7 +157,7 @@ export const PROJECTS = [
       { file: "grow.mp4" },
       { head: "Samurai Bounty Hunter" },
       { file: "samurai-bounty-hunter.mp4" },
-      { head: "100 million Goat", text: "Before AI video was everywhere, I faked a goat standing on a power line. A few weeks later the goat had 101M views on TikTok, I’d gained 160K followers, and the Daily Mail thought it was real." },
+      { head: "100 million Goat", text: "Before AI video was everywhere, I faked a goat on a power line. 101M views, 160K followers, and the Daily Mail thought it was real." },
       { file: "All-that-for-a-snack--7489488781532302614.mp4", caption: "Original video: All that for a snack?", stat: "101M views, 2.1M shares" },
     ],
   },
@@ -196,7 +196,7 @@ export const PROJECTS = [
   },
   {
     slug: "summer-of-sport", title: "Summer of Sport", client: "Apple", kind: "iPad, out of home", layout: "gallery-2",
-    blurb: "23 illustrations across 1200+ sites in Paris and Marseille. Each drawn on iPad, bespoke to its format.",
+    blurb: "23 illustrations drawn on iPad, across 1200 sites in Paris and Marseille.",
     items: [
       { file: "hf_20260315_124256_821de3fd-7883-444a-a46e-fa7f0a94c083.jpg" },
       { file: "image-copy-copy.jpg" },
@@ -212,7 +212,7 @@ export const PROJECTS = [
   },
   {
     slug: "relax", title: "#RELAX", client: "Apple", kind: "Creator partnerships",
-    blurb: "Relax, it’s iPhone. Working with creators to bring Apple’s Relax platform to social.",
+    blurb: "Relax, it’s iPhone. Made with creators.",
     items: [
       { file: "-Ad-AirPods-Camera-Remote-on-iPhone-17---apple-Every-moment-is-ico...-7643506553223417109.mp4", caption: "AirPods Camera Remote on iPhone 17 🛞✨ with @sedjropointelle", stat: "3.5M organic views" },
       { file: "-Ad-Dual-Capture-on-IPhone-17-Pro--apple--7647243973827857697.mp4", caption: "Dual Capture on iPhone 17 Pro 🐄 with @plumesofficiel", stat: "3.3M organic views" },
@@ -227,7 +227,7 @@ export const PROJECTS = [
   },
   {
     slug: "gumtree", title: "Gumtree", client: "Gumtree", kind: "Campaign",
-    blurb: "Gumtree is full of good finds that don’t need flashy salespeople. Good finds sell themselves. We wrote a few simple spots to get this point across.",
+    blurb: "Good finds sell themselves.",
     youtube: [{ id: "_A4Pxa-0Kbs", title: "Good Finds. No Salespeople.", thumb: "no-salespeople.jpg" }, { id: "QbT5nFPbDBE", title: "Good Finds. No Fanfare." }],
     items: [],
   },
