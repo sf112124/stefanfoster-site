@@ -99,13 +99,12 @@ home.append(mark);
 const meta=document.createElement('a');meta.className='optics';home.append(meta);
 
 let cueI=-1,still=quiet.matches;
-// nothing moves: the frame sits on the title you're on, the other names fall back, its film comes up
+// nothing moves but the frame, which snaps to the title you're on
 function aim(){
  if(home.hidden||cueI<0)return;
  const b=$('.t',rows[cueI]).getBoundingClientRect(),w=Math.round(b.width)+30,h=Math.round(b.height)+16;
  Object.assign(mark.style,{left:Math.round((innerWidth-w)/2)+'px',width:w+'px',top:Math.round(b.top+(b.height-h)/2)+'px',height:h+'px'});
 }
-let unfocus;const focus=on=>{clearTimeout(unfocus);if(on)home.classList.add('focus');else unfocus=setTimeout(()=>home.classList.remove('focus'),140)};   // a beat, so crossing between names doesn't flicker
 function preview(){
  layers.forEach((l,k)=>{
   const v=$('video',l);if(!v)return;
@@ -143,8 +142,7 @@ window.addEventListener('pointerup',release);window.addEventListener('pointercan
 document.addEventListener('visibilitychange',preview);
 quiet.onchange=()=>{still=quiet.matches;preview()};
 rows.forEach((a,i)=>{
- a.addEventListener('focus',()=>{choose(i);if(a.matches(':focus-visible'))focus(true)});
- a.addEventListener('blur',()=>{focus(false)});
+ a.addEventListener('focus',()=>choose(i));
  a.addEventListener('click',()=>choose(i));
 });
 cue(document.referrer.startsWith(location.origin+'/benjamins')?INDEX.indexOf('les-benjamins'):0);document.fonts.ready.then(aim);$$('.mk img',list).forEach(i=>i.complete||i.addEventListener('load',aim,{once:true}));
@@ -153,7 +151,7 @@ bg.onclick=()=>{if(!peeked)rows[cueI].click();peeked=false};
 let dx=0,dy=0;
 home.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch')return;
- const r=e.target.closest?.('a[data-i]');if(r)choose(+r.dataset.i);focus(!!r);
+ const r=e.target.closest?.('a[data-i]');if(r)choose(+r.dataset.i);
  if(quiet.matches||e.pointerType!=='mouse')return;
  dx=(.5-e.clientX/innerWidth)*1.2;dy=(.5-e.clientY/innerHeight)*1.2;
  bg.style.setProperty('--px',dx+'%');bg.style.setProperty('--py',dy+'%');
@@ -162,7 +160,7 @@ addEventListener('keydown',e=>{
  if(home.hidden||ctOn||!pl.hidden||e.ctrlKey||e.altKey||e.metaKey||document.documentElement.matches('.flying,.devouring,.crawling'))return;
  if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();still=!still;preview();return}
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
- e.preventDefault();document.activeElement?.blur();choose((cueI+rows.length+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1))%rows.length);focus(true)
+ e.preventDefault();document.activeElement?.blur();choose((cueI+rows.length+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1))%rows.length)
  }else if(e.key==='Enter'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();rows[cueI].click()}
 });
 let finger=null;
@@ -176,10 +174,9 @@ home.addEventListener('touchmove',e=>{
  if(Math.abs(delta)<12)return;
  if(e.cancelable)e.preventDefault();
  const step=Math.round(delta/Math.max(42,rows[0].offsetHeight));
- choose(((finger.i+step)%rows.length+rows.length)%rows.length);focus(true);
+ choose(((finger.i+step)%rows.length+rows.length)%rows.length);
 },{passive:false});
-home.addEventListener('touchend',()=>{finger=null;focus(false)});home.addEventListener('touchcancel',()=>{finger=null;focus(false)});
-home.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')focus(false)});document.addEventListener('mouseleave',()=>focus(false));
+home.addEventListener('touchend',()=>finger=null);
 
 let fromFrame;
 function transitionStart(p){
