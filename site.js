@@ -85,7 +85,7 @@ const layers = FEAT.map((p) => {
   d.innerHTML = p.cover?.v ? `<video muted loop playsinline preload="none" poster="${p.cover.i}" data-src="${p.cover.v}"></video>` : `<img src="${p.cover?.i || ""}" alt="" loading="lazy">`;
   bg.appendChild(d); return d;
 });
-const markSrc = (p) => `/media/titles/b-${p.slug === "les-benjamins" ? "les-benjamins2" : p.slug}.webp`;
+const markSrc = (p) => `/media/titles/b-${{ read: "read-colour", "les-benjamins": "les-benjamins2" }[p.slug] || p.slug}.webp`;
 const h1Of = (p) => MARK[p.slug] ? `<h1 class="mk mk-${p.slug}"><img class="in" src="${markSrc(p)}" alt="${esc(p.title)}"></h1>` : `<h1>${esc(p.title)}</h1>`;
 // real title treatments, small, in the list and on each project page; anything without one yet is set in plain type
 const MARK = { read: 1, avatar: 1, "tough-love": 1, "les-benjamins": 1, jacquemus: 1, "summer-of-sport": 1, "3d-explorations": 1 };
