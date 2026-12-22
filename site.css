@@ -620,7 +620,7 @@ body:has(.screening) .top{height:clamp(66px,9svh,104px);padding-block:0}
  .screening>p,.screening .nx{align-self:center;font-size:12px;padding-block:0;margin-block:0}
 }
 
-#home .layer :is(img,video){filter:brightness(var(--lit,.76)) contrast(1.03) saturate(1.03);transition:filter .3s,transform .65s ease-out}
+#home .layer :is(img,video){filter:none;transition:transform .65s ease-out}
 body.peek #home .layer :is(img,video){filter:none}
 #home .list a .t{opacity:.79}
 #home .list a.on .t{opacity:1}
@@ -756,14 +756,7 @@ body:has(.portfolio) .top{height:clamp(78px,10svh,124px);padding-block:0}
 .pj .pj-h h1.mk img{display:block;height:100%;width:auto;max-width:none;position:static;opacity:1}
 @media(min-width:821px){.pj .pj-h h1.mk-read{--h:calc(var(--u)*2.5)}}
 
-/* index: brighter films, with a soft pool of shade behind the list only */
-#home .layer:nth-child(2){--lit:.82}   /* avatar: has a white car right behind the list */
-#home .layer:nth-child(3){--lit:.92}   /* tough love: a dark film, so let it up */
-#home .layer:nth-child(6){--lit:.62}   /* summer of sport: white billboard */
-#home .layer:nth-child(7){--lit:.6}    /* 3d: cream paper */
-#home::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse min(44vw,680px) 62svh at 50% 50%,#00000070,#0000004a 45%,#0000 100%),linear-gradient(#0005,#0000 16%,#0000 84%,#0005);transition:opacity .3s}
-.peek #home::before{opacity:0}
-@media(max-width:820px){#home::before{background:radial-gradient(ellipse 80vw 46svh at 50% 50%,#0000008c,#00000059 45%,#0000 100%),linear-gradient(#0005,#0000 16%,#0000 84%,#0005)}}
+/* index: the films play at full brightness, nothing laid over them */
 
 /* the titles stay still and fully lit; only the frame moves, and it snaps */
 #home .list a[data-i] .t,#home .list a.on .t{opacity:1;transition:none}
@@ -774,3 +767,13 @@ body:has(.portfolio) .top{height:clamp(78px,10svh,124px);padding-block:0}
 
 /* centre the seven titles on their own; archive just hangs underneath */
 #home .list li.ar{position:absolute;top:100%;left:0;right:0;margin:0;padding-top:clamp(14px,3svh,30px);display:flex;justify-content:center}
+
+/* films at full brightness, so the lettering adapts instead: black on the white billboard, a soft shadow on the pale films */
+body:not(.viewing):has(#home .layer:nth-child(6).on) :is(#home .list a,#home .optics,.playbtn,.top a,.top button){color:#000}
+body:not(.viewing):has(#home .layer:nth-child(6).on) #home .list .mk img{filter:brightness(0)}
+body:not(.viewing):has(#home .layer:nth-child(6).on) #home .reticle{filter:brightness(0)}
+#home:has(.layer:is(:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(7)).on) .list .mk img{filter:brightness(0) invert(1) drop-shadow(0 0 1px #0005) drop-shadow(0 1px 14px #0009)}
+body:not(.viewing):has(#home .layer:is(:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(7)).on) :is(#home .list .n,#home .list .ar a,#home .optics,.playbtn,.top a,.top button){text-shadow:0 0 1px #0007,0 0 12px #000a}
+body:not(.viewing):has(#home .layer:nth-child(7).on) :is(.playbtn,.top a,.top button){color:#000;text-shadow:none!important}
+#home .list a .n{opacity:.9}
+@media(max-width:820px){body:not(.viewing):has(#home .layer:nth-child(7).on) :is(#home .list .ar a,#home .optics){color:#000;text-shadow:none!important}}

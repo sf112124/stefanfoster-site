@@ -145,6 +145,8 @@ rows.forEach((a,i)=>{
  a.addEventListener('focus',()=>choose(i));
  a.addEventListener('click',()=>choose(i));
 });
+// a press that slips a few pixels is still a click, not a drag of the title image
+list.addEventListener('dragstart',e=>e.preventDefault());
 cue(document.referrer.startsWith(location.origin+'/benjamins')?INDEX.indexOf('les-benjamins'):0);document.fonts.ready.then(aim);$$('.mk img',list).forEach(i=>i.complete||i.addEventListener('load',aim,{once:true}));
 new ResizeObserver(aim).observe(list);
 bg.onclick=()=>{if(!peeked)rows[cueI].click();peeked=false};
