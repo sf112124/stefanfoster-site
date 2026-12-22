@@ -85,7 +85,7 @@ const layers = FEAT.map((p) => {
   d.innerHTML = p.cover?.v ? `<video muted loop playsinline preload="none" poster="${p.cover.i}" data-src="${p.cover.v}"></video>` : `<img src="${p.cover?.i || ""}" alt="" loading="lazy">`;
   bg.appendChild(d); return d;
 });
-const markSrc = (p) => `/media/titles/b-${p.slug}.webp`;
+const markSrc = (p) => `/media/titles/b-${p.slug === "les-benjamins" ? "les-benjamins2" : p.slug}.webp`;
 const h1Of = (p) => MARK[p.slug] ? `<h1 class="mk mk-${p.slug}"><img class="in" src="${markSrc(p)}" alt="${esc(p.title)}"></h1>` : `<h1>${esc(p.title)}</h1>`;
 // real title treatments, small, in the list and on each project page; anything without one yet is set in plain type
 const MARK = { read: 1, avatar: 1, "tough-love": 1, "les-benjamins": 1, jacquemus: 1, "summer-of-sport": 1, "3d-explorations": 1 };
@@ -99,91 +99,55 @@ home.append(mark);
 const meta=document.createElement('a');meta.className='optics';home.append(meta);
 
 let cueI=-1,still=quiet.matches;
-// ---------- the title you're on grows, each with its own weight ----------
-// every title is a small spring system; the others get pushed aside by it
-const FEEL={
- read:{k:95,c:11,swing:1},                 // a heavy necklace: swings, slowly settles
- avatar:{k:520,c:30,shove:1},              // slams in and knocks the rest out of the way
- "tough-love":{k:300,c:15,barge:1},        // barges in on a tilt
- jacquemus:{k:150,c:23,ky:420,cy:36},      // tall first, then wide, no fuss
- "les-benjamins":{k:46,c:10,float:1},      // lifts off and hangs there
- "summer-of-sport":{k:240,c:19,ball:1},    // bounces
- "3d-explorations":{k:80,c:8,goo:1}        // liquid metal
-};
-const T=rows.map((a,i)=>({a,el:$('.mk img',a),slug:FEAT[i].slug,f:FEEL[FEAT[i].slug]||{k:200,c:22},w:0,h:0,big:1,sx:1,sy:1,vx:0,vy:0,y:0,yv:0,r:0,rv:0,q:0,qv:0,g:0,gv:0,lift:0,lv:0,t:0}));
-const arch=$('.ar',list),AR={y:0,yv:0};
-const M={x:0,y:0,w:0,h:0,vx:0,vy:0,vw:0,vh:0,set:false};
-let raf=0,last=0,jolt=0,joltV=0,mvx=0,lastX=null;
+// ---------- the title you're on grows; everything else makes room ----------
+// one motion for all of them: a single value per title, 0 to 1, on a critically damped spring (no bounce).
+// size, spacing and the frame are all read off those values, so the list always moves as one piece
+const T=rows.map(a=>({a,el:$('.mk img',a),w:0,h:0,big:1,p:0,v:0,q:0,u:0}));
+const arch=$('.ar',list),SPEED=11.5;
+let raf=0,last=0,placed=false,openI=-1;   // openI: the title under the pointer; -1 when you're off the list
+function open(i){if(i!==openI){openI=i;kick()}}
 function measure(){
  if(home.hidden)return;
- const maxW=Math.min(innerWidth*(innerWidth<821?.84:.46),660),maxH=Math.min(innerHeight*.175,150);
  T.forEach(o=>{
   if(!o.el?.naturalWidth)return;
   o.h=o.el.parentElement.offsetHeight;o.w=o.h*o.el.naturalWidth/o.el.naturalHeight;
-  o.big=Math.max(1.6,Math.min(maxW/o.w,maxH/o.h));
+  o.big=Math.min(1.45,innerWidth*.88/o.w);      // a little growth, the same for every title
   o.el.style.width=o.w*o.big+'px';o.el.style.height=o.h*o.big+'px';
   o.a.style.width=o.w+70+'px';o.base=o.a.parentElement.offsetTop+o.a.offsetHeight/2;o.rh=o.a.offsetHeight;
  });
 }
-const grow=o=>o.h*(o.big-1)/2;            // how far it pushes its neighbours, each way
-const shiftOf=k=>k===cueI||cueI<0?0:(k<cueI?-1:1)*grow(T[cueI]);
+const grow=o=>o.h*(o.big-1)/2;            // how much room it needs, each way
+const shiftOf=k=>k===openI||openI<0?0:(k<openI?-1:1)*grow(T[openI]);
 function aim(){measure();kick()}
 function kick(){if(!raf&&!home.hidden){last=performance.now();raf=requestAnimationFrame(tick)}}
-function arrive(i,from){
- const o=T[i],d=from<i?1:-1;o.t=0;
- if(quiet.matches)return;
- if(o.f.swing)o.rv+=d*46;
- if(o.f.barge){o.r=-9*d;o.gv+=d*260}
- if(o.f.ball){o.lv=-560;o.qv-=3}
- if(o.f.goo){o.qv+=4.6;o.gv+=d*110}
- if(o.f.float)o.lift=grow(o)*.9;
- if(o.f.shove){joltV=170;T.forEach((n,k)=>{if(k!==i)n.yv+=(k<i?-1:1)*900/(1+Math.abs(k-i)*.55)});AR.yv+=260}
-}
 function tick(now){
  raf=0;if(home.hidden)return;
- let dt=Math.min(.034,(now-last)/1000);last=now;let busy=false;
- const steps=Math.max(1,Math.ceil(dt/.006)),h=dt/steps,still0=quiet.matches;
- for(let n=0;n<steps;n++){
-  T.forEach((o,k)=>{
-   const on=k===cueI,f=o.f,to=on?o.big:.94,K=on?f.k:230,C=on?f.c:27,ty=shiftOf(k);
-   if(still0){o.sx=o.sy=to;o.y=ty;o.r=o.q=o.g=o.lift=0;return}
-   o.vx+=((to-o.sx)*K-o.vx*C)*h;o.sx+=o.vx*h;
-   o.vy+=((to-o.sy)*(on&&f.ky||K)-o.vy*(on&&f.cy||C))*h;o.sy+=o.vy*h;
-   o.yv+=((ty-o.y)*260-o.yv*25)*h;o.y+=o.yv*h;
-   // swing, squash, shear: loose while it has the floor, quickly quiet after
-   const l=on?1:4;
-   o.rv+=(-o.r*(f.swing?30:190)-o.rv*(f.swing?2.1:13)*l)*h;if(on&&f.swing)o.rv+=mvx*.05*h;o.r+=o.rv*h;
-   o.qv+=(-o.q*(f.goo?150:420)-o.qv*(f.goo?3.6:13)*l)*h;o.q+=o.qv*h;
-   o.gv+=(-o.g*(f.goo?95:260)-o.gv*(f.goo?3.4:15)*l)*h;if(on&&f.goo)o.gv+=mvx*.11*h;o.g+=o.gv*h;
-   if(f.ball&&on){o.lv+=2900*h;o.lift+=o.lv*h;if(o.lift>0){o.lift=0;if(o.lv>90){o.qv+=o.lv*.011;o.lv*=-.52}else o.lv=0}}
-   else{o.lv+=(-o.lift*(f.float?22:200)-o.lv*(f.float?6:24))*h;o.lift+=o.lv*h}
-   if(on)o.t+=h;
-  });
-  const at=cueI<0?0:grow(T[cueI]);AR.yv+=((at-AR.y)*260-AR.yv*25)*h;AR.y+=AR.yv*h;
-  joltV+=(-jolt*900-joltV*26)*h;jolt+=joltV*h;mvx*=Math.exp(-7*h);
-  const o=T[cueI];
-  if(o?.base){const tw=o.w*o.big+30,th=o.h*o.big+26,cy=o.base;
-   if(!M.set||still0){Object.assign(M,{y:cy,w:tw,h:th,vy:0,vw:0,vh:0,set:true})}
-   else{M.vy+=((cy-M.y)*240-M.vy*27)*h;M.y+=M.vy*h;M.vw+=((tw-M.w)*200-M.vw*25)*h;M.w+=M.vw*h;M.vh+=((th-M.h)*200-M.vh*25)*h;M.h+=M.vh*h}}
- }
+ const dt=Math.min(.05,(now-last)/1000),snap=quiet.matches||!placed;last=now;let busy=false;
+ // exact step of a critically damped spring: the same curve at any frame rate
+ const E=Math.exp(-SPEED*dt),ease=(o,p,v,to)=>{
+  if(snap){o[p]=to;o[v]=0;return}
+  const x=o[p]-to,c=o[v]+SPEED*x;o[p]=to+(x+c*dt)*E;o[v]=(o[v]-SPEED*c*dt)*E;
+  if(Math.abs(o[p]-to)<.0004&&Math.abs(o[v])<.004){o[p]=to;o[v]=0}else busy=true;
+ };
+ T.forEach((o,k)=>{ease(o,'p','v',k===openI?1:0);ease(o,'q','u',k===cueI?1:0)});   // p: how open it is. q: whether it's the film playing
+ let below=0,sum=0,my=0,mw=0,mh=0;const G=T.map(o=>o.p*grow(o)),all=G.reduce((a,b)=>a+b,0);
  T.forEach((o,k)=>{
-  const on=k===cueI,f=o.f;let bob=0,tilt=0;
-  if(on&&f.float&&!still0){const e=Math.min(1,o.t/1.4);bob=Math.sin(o.t*1.5)*5*e;tilt=Math.sin(o.t*1.05)*.9*e;busy=true}
-  o.a.style.transform=`translate3d(0,${o.y.toFixed(2)}px,0)`;
-  if(o.el){const sx=o.sx/o.big*(1+o.q),sy=o.sy/o.big*(1-o.q),pv=f.swing?o.h*o.sy*.62:0;   // the necklace hangs from a point above itself
-   o.el.style.transform=`translate(-50%,-50%) translate3d(0,${(o.lift+bob).toFixed(2)}px,0) translateY(${(-pv).toFixed(1)}px) rotate(${(o.r+tilt).toFixed(3)}deg) translateY(${pv.toFixed(1)}px) skewX(${(-o.g*.45).toFixed(3)}deg) scale(${Math.max(.01,sx).toFixed(4)},${Math.max(.01,sy).toFixed(4)})`}
-  if(Math.abs(o.vx)+Math.abs(o.vy)>.004||Math.abs(o.yv)>.4||Math.abs(o.rv)+Math.abs(o.gv)>.06||Math.abs(o.qv)>.003||Math.abs(o.lv)>.6)busy=true;
+  const y=2*below+G[k]-all;below+=G[k];      // room taken above, minus room taken below
+  o.a.style.transform=`translate3d(0,${y.toFixed(2)}px,0)`;o.a.firstElementChild.style.opacity=o.p>.001?(.55*(1-o.p)).toFixed(3):'';
+  if(!o.el)return;
+  const s=1+(o.big-1)*o.p;
+  o.el.style.transform=`translate(-50%,-50%) scale(${(s/o.big).toFixed(4)})`;
+  o.el.parentElement.style.opacity=(.92+.08*Math.max(o.p,o.q)).toFixed(3);
+  if(o.base){sum+=o.q;my+=o.q*(o.base+y);mw+=o.q*(o.w*s+28+6*o.p);mh+=o.q*(o.h*s+16+14*o.p)}
  });
- arch.style.transform=`translate3d(0,${AR.y.toFixed(2)}px,0)`;
- bg.style.transform=Math.abs(jolt)>.03?`translate3d(0,${jolt.toFixed(2)}px,0)`:'';
- if(M.set){const L=list.getBoundingClientRect();Object.assign(mark.style,{left:(innerWidth-M.w)/2+'px',width:M.w+'px',top:L.top+M.y-M.h/2+'px',height:M.h+'px'})}
- if(Math.abs(M.vy)+Math.abs(M.vw)+Math.abs(M.vh)>.6||Math.abs(joltV)>.5||Math.abs(AR.yv)>.4)busy=true;
+ arch.style.transform=`translate3d(0,${all.toFixed(2)}px,0)`;
+ if(sum>.01){const L=list.getBoundingClientRect(),w=mw/sum,h=mh/sum;placed=true;Object.assign(mark.style,{left:((innerWidth-w)/2).toFixed(1)+'px',width:w.toFixed(1)+'px',top:(L.top+my/sum-h/2).toFixed(1)+'px',height:h.toFixed(1)+'px'})}
  if(busy)raf=requestAnimationFrame(tick);
 }
 // which title the pointer is on, worked out from where they'll settle, so nothing flickers mid-move
 function under(x,y){
  const L=list.getBoundingClientRect();
- for(let k=0;k<T.length;k++){const o=T[k];if(!o.base)continue;const on=k===cueI,hh=on?o.rh/2+grow(o):o.rh/2+2,hw=on?o.w*o.big/2+30:Math.max(o.w/2+40,130);
+ for(let k=0;k<T.length;k++){const o=T[k];if(!o.base)continue;const on=k===openI,hh=on?o.rh/2+grow(o):o.rh/2+2,hw=on?o.w*o.big/2+30:Math.max(o.w/2+40,130);
   if(Math.abs(y-(L.top+o.base+shiftOf(k)))<=hh&&Math.abs(x-innerWidth/2)<=hw)return k}
  return -1;
 }
@@ -197,7 +161,7 @@ function preview(){
 }
 function cue(i){
  if(i===cueI)return;
- const from=cueI;cueI=i;if(from>=0)arrive(i,from);
+ cueI=i;
  const p=FEAT[i];
  layers.forEach((l,k)=>l.classList.toggle('on',k===i));
  rows.forEach((a,k)=>a.classList.toggle('on',k===i));
@@ -224,7 +188,8 @@ window.addEventListener('pointerup',release);window.addEventListener('pointercan
 document.addEventListener('visibilitychange',preview);
 quiet.onchange=()=>{still=quiet.matches;preview()};
 rows.forEach((a,i)=>{
- a.addEventListener('focus',()=>choose(i));
+ a.addEventListener('focus',()=>{choose(i);if(a.matches(':focus-visible'))open(i)});
+ a.addEventListener('blur',()=>{if(openI===i)open(-1)});
  a.addEventListener('click',()=>choose(i));
 });
 cue(document.referrer.startsWith(location.origin+'/benjamins')?INDEX.indexOf('les-benjamins'):0);document.fonts.ready.then(aim);$$('.mk img',list).forEach(i=>i.complete||i.addEventListener('load',aim,{once:true}));
@@ -233,8 +198,7 @@ bg.onclick=()=>{if(!peeked)rows[cueI].click();peeked=false};
 let dx=0,dy=0;
 home.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch')return;
- if(lastX!==null)mvx=Math.max(-900,Math.min(900,mvx+(e.clientX-lastX)*9));lastX=e.clientX;
- const k=under(e.clientX,e.clientY);if(k>=0&&k!==cueI)choose(k);else if(k>=0)kick();
+ const k=under(e.clientX,e.clientY);if(k>=0&&k!==cueI)choose(k);open(k);
  if(quiet.matches||e.pointerType!=='mouse')return;
  dx=(.5-e.clientX/innerWidth)*1.2;dy=(.5-e.clientY/innerHeight)*1.2;
  bg.style.setProperty('--px',dx+'%');bg.style.setProperty('--py',dy+'%');
@@ -243,7 +207,7 @@ addEventListener('keydown',e=>{
  if(home.hidden||ctOn||!pl.hidden||e.ctrlKey||e.altKey||e.metaKey||document.documentElement.matches('.flying,.devouring,.crawling'))return;
  if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();still=!still;preview();return}
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
- e.preventDefault();document.activeElement?.blur();choose((cueI+rows.length+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1))%rows.length)
+ e.preventDefault();document.activeElement?.blur();choose((cueI+rows.length+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1))%rows.length);open(cueI)
  }else if(e.key==='Enter'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();rows[cueI].click()}
 });
 let finger=null;
@@ -257,9 +221,10 @@ home.addEventListener('touchmove',e=>{
  if(Math.abs(delta)<12)return;
  if(e.cancelable)e.preventDefault();
  const step=Math.round(delta/Math.max(42,rows[0].offsetHeight));
- choose(((finger.i+step)%rows.length+rows.length)%rows.length);
+ choose(((finger.i+step)%rows.length+rows.length)%rows.length);open(cueI);
 },{passive:false});
-home.addEventListener('touchend',()=>finger=null);
+home.addEventListener('touchend',()=>{finger=null;open(-1)});home.addEventListener('touchcancel',()=>{finger=null;open(-1)});
+home.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')open(-1)});document.addEventListener('mouseleave',()=>open(-1));
 
 let fromFrame;
 function transitionStart(p){

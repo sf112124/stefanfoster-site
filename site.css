@@ -620,7 +620,7 @@ body:has(.screening) .top{height:clamp(66px,9svh,104px);padding-block:0}
  .screening>p,.screening .nx{align-self:center;font-size:12px;padding-block:0;margin-block:0}
 }
 
-#home .layer :is(img,video){filter:brightness(.44) contrast(1.06) saturate(1.04);transition:filter .3s,transform .65s ease-out}
+#home .layer :is(img,video){filter:brightness(var(--lit,.76)) contrast(1.03) saturate(1.03);transition:filter .3s,transform .65s ease-out}
 body.peek #home .layer :is(img,video){filter:none}
 #home .list a .t{opacity:.79}
 #home .list a.on .t{opacity:1}
@@ -736,12 +736,8 @@ body:has(.portfolio) .top{height:clamp(78px,10svh,124px);padding-block:0}
 #home .list a .mk img{position:absolute;left:50%;top:50%;height:100%;width:auto;max-width:none;opacity:1;transform:translate(-50%,-50%)}
 #home .list a[data-i]{position:relative;padding:0}
 #home .list a.on{z-index:3}
-#home .list a .mk{transition:opacity .3s}
-#home .list a:not(.on) .mk{opacity:.8}
-#home .list a .n{transition:opacity .2s}
-#home .list a.on .n{opacity:0}
+#home .list a .n{transition:opacity .35s}
 #home .reticle{transition:opacity .23s}
-#home .list a.on .mk{opacity:1}
 #home .list{--u:clamp(13px,1.05vw,17px);gap:clamp(2px,.5svh,6px)}
 .mk-read{--h:calc(var(--u)*3.2)}
 .mk-avatar{--h:calc(var(--u)*1.2)}
@@ -762,3 +758,10 @@ body:has(.portfolio) .top{height:clamp(78px,10svh,124px);padding-block:0}
 .pj .pj-h h1.mk{--u:clamp(13px,1.05vw,17px);flex:none;height:var(--h);line-height:0;letter-spacing:0;margin:0}
 .pj .pj-h h1.mk img{display:block;height:100%;width:auto;max-width:none;position:static;opacity:1}
 @media(min-width:821px){.pj .pj-h h1.mk-read{--h:calc(var(--u)*2.5)}}
+
+/* index: brighter films, with a soft pool of shade behind the list only */
+#home .layer:nth-child(6){--lit:.62}   /* summer of sport: white billboard */
+#home .layer:nth-child(7){--lit:.6}    /* 3d: cream paper */
+#home::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse min(44vw,680px) 62svh at 50% 50%,#00000070,#0000004a 45%,#0000 100%),linear-gradient(#0005,#0000 16%,#0000 84%,#0005);transition:opacity .3s}
+.peek #home::before{opacity:0}
+@media(max-width:820px){#home::before{background:radial-gradient(ellipse 80vw 46svh at 50% 50%,#0000008c,#00000059 45%,#0000 100%),linear-gradient(#0005,#0000 16%,#0000 84%,#0005)}}
