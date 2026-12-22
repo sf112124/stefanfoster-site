@@ -20,7 +20,7 @@ const sound = new Sound();
 
 // ---------- the work, resolved to files ----------
 // the index: six pieces of work, films first, then commissions. Everything else stays reachable by its own link.
-const INDEX = ["read", "avatar", "tough-love", "les-benjamins", "jacquemus", "summer-of-sport", "3d-explorations"];
+const INDEX = ["read", "avatar", "tough-love", "jacquemus", "les-benjamins", "summer-of-sport", "3d-explorations"];
 const ORDER = [...INDEX, "archive", "relax", "coca-cola", "gumtree", "ai-experiments", "la-croisiere"];
 const LIST = [...PROJECTS].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99));
 // full-quality loops made for the index background
@@ -85,7 +85,9 @@ const layers = FEAT.map((p) => {
   d.innerHTML = p.cover?.v ? `<video muted loop playsinline preload="none" poster="${p.cover.i}" data-src="${p.cover.v}"></video>` : `<img src="${p.cover?.i || ""}" alt="" loading="lazy">`;
   bg.appendChild(d); return d;
 });
-// real title treatments, small, in the list; anything without one yet is set in plain type
+const markSrc = (p) => `/media/titles/s-${p.slug === "avatar" ? "avatar-red" : p.slug}.webp`;
+const h1Of = (p) => MARK[p.slug] ? `<h1 class="mk mk-${p.slug}"><img class="in" src="${markSrc(p)}" alt="${esc(p.title)}"></h1>` : `<h1>${esc(p.title)}</h1>`;
+// real title treatments, small, in the list and on each project page; anything without one yet is set in plain type
 const MARK = { read: 1, avatar: 1, "tough-love": 1, "les-benjamins": 1, jacquemus: 1, "summer-of-sport": 1, "3d-explorations": 1 };
 list.innerHTML = `${FEAT.map((p, i) => `<li><a href="${hrefOf(p)}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t${MARK[p.slug]?" mk mk-"+p.slug:""}">${MARK[p.slug]?`<img class="in" src="/media/titles/s-${p.slug === "avatar" ? "avatar-red" : p.slug}.webp" alt="${esc(p.title)}">`:esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")}<li class="ar"><a href="/archive" class="arch">Archive</a></li>`;
 const rows=$$('a[data-i]',list);
@@ -119,7 +121,7 @@ function cue(i){
  layers.forEach((l,k)=>l.classList.toggle('on',k===i));
  rows.forEach((a,k)=>a.classList.toggle('on',k===i));
  meta.href=hrefOf(p);
- meta.textContent=p.runtime?'Short film  /  '+p.runtime:p.client==='Personal'?'Personal  /  3D':i===4?'Jacquemus × Apple':p.client;
+ meta.textContent=p.runtime?'Short film  /  '+p.runtime:p.client==='Personal'?'Personal  /  3D':p.slug==='jacquemus'?'Jacquemus × Apple':p.client;
  meta.setAttribute('aria-label','Open '+p.title);
  preview();aim();
 }
@@ -145,7 +147,7 @@ rows.forEach((a,i)=>{
  a.addEventListener('focus',()=>choose(i));
  a.addEventListener('click',()=>choose(i));
 });
-cue(document.referrer.startsWith(location.origin+'/benjamins')?3:0);document.fonts.ready.then(aim);$$('.mk img',list).forEach(i=>i.complete||i.addEventListener('load',aim,{once:true}));
+cue(document.referrer.startsWith(location.origin+'/benjamins')?INDEX.indexOf('les-benjamins'):0);document.fonts.ready.then(aim);$$('.mk img',list).forEach(i=>i.complete||i.addEventListener('load',aim,{once:true}));
 new ResizeObserver(aim).observe(list);
 bg.onclick=()=>{if(!peeked)rows[cueI].click();peeked=false};
 let dx=0,dy=0;
@@ -251,7 +253,7 @@ function renderProject(p) {
   const total = p.pieces.length, ring = FEAT.includes(p) ? FEAT : LIST.filter((q) => !FEAT.includes(q)), nx = ring[(ring.indexOf(p) + 1) % ring.length], gal = GALLERY.includes(p.slug);
   const isShort=p.kind==="Short film";
   const art=gal||p.slug==='jacquemus',fashion=['jacquemus','la-croisiere'].includes(p.slug);
-  const head = art ? `<header class="pj-h"><h1>${esc(p.title)}</h1>${p.slug==='summer-of-sport'?'<div class="f">Apple · iPad</div>':''}${!fashion&&p.blurb?`<p class="lead">${esc(p.blurb)}</p>`:''}</header>` : `<header class="pj-h"><h1>${esc(p.title)}</h1>
+  const head = art ? `<header class="pj-h">${h1Of(p)}${p.slug==='summer-of-sport'?'<div class="f">Apple · iPad</div>':''}${!fashion&&p.blurb?`<p class="lead">${esc(p.blurb)}</p>`:''}</header>` : `<header class="pj-h">${h1Of(p)}
     ${p.kind === "Short film" ? `<div class="f"><span class="dim">Short film</span><span>${[p.year, p.runtime].filter(Boolean).map(esc).join(" · ")}</span></div>` : p.client && p.client !== "Personal" ? `<div class="f"><span class="dim">Client</span><span>${esc(p.client)}</span></div>` : "<div></div>"}
     <p>${esc(p.blurb || "")}</p></header>`;
   let body;

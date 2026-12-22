@@ -316,6 +316,9 @@ body{counter-reset:sec}
 @font-face{font-family:"Anybody";src:url(vendor/fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
 .t-hero,.t-head,.hero .t-hero,.sec .t-head,.sec .t-hero{font-family:"Anybody",sans-serif;font-stretch:150%;font-weight:620;text-transform:uppercase;letter-spacing:-.03em}
 .hero .t-hero{font-size:clamp(34px,5.3vw,112px);line-height:.92;white-space:nowrap}
+/* the show's own pixel lettering */
+.hero .t-mark{line-height:0}.hero .t-mark img{display:block;width:min(72vw,1300px);height:auto;margin:0 auto;opacity:1}
+@media (max-width:700px){.hero .t-mark img{width:88vw}}
 @media (max-width:700px){.hero .t-hero{white-space:normal;font-size:clamp(34px,11vw,72px)}}
 .sec .t-head,.sec .t-hero{font-size:clamp(24px,3.2vw,52px);line-height:.98}
 .nav b{font-family:"Anybody",sans-serif;font-stretch:150%;font-weight:620;text-transform:uppercase;font-size:13px;letter-spacing:-.01em}
@@ -381,7 +384,7 @@ body{counter-reset:sec}
   </nav>
   <section class="hero" id="top">
     <div class="intro center">
-      <h1 class="t-hero">From Earth to Sky</h1>
+      <h1 class="t-hero t-mark"><img src="/media/titles/earth-black.webp" width="2600" height="174" alt="From Earth to Sky"></h1>
       <p class="t-sub center">Les Benjamins × Apple. A fashion show in Cappadocia, under three hot air balloons Benji designed as part of the collection.</p>
     </div>
     <figure class="flower" data-par><div class="m"><video src="media/les-benjamins/banner.mp4" poster="media/les-benjamins/banner-poster.jpg" muted autoplay loop playsinline preload="metadata" aria-label="Models from the collection gathered in the valley under the green balloon"></video></div><figcaption>Directed and shot by Neels Castillon</figcaption></figure>
