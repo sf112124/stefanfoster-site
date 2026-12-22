@@ -87,6 +87,13 @@ const layers = FEAT.map((p) => {
 });
 list.innerHTML = `${FEAT.map((p, i) => `<li><a href="${hrefOf(p)}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t">${esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")}<li class="ar"><a href="/archive" class="arch">Archive</a></li>`;
 const rows=$$('a[data-i]',list);
+// real titling only: each film's own lettering, the client's own logo, plain type for the rest
+const TITLES={read:1,avatar:1,"tough-love":1,"les-benjamins":1,jacquemus:1};
+document.body.classList.add('titled');
+const tbox=document.createElement('div');tbox.className='bigt';tbox.setAttribute('aria-hidden','true');
+const bigs=FEAT.map(p=>{if(!TITLES[p.slug]){const s=document.createElement('span');s.className='bt btx btx-'+p.slug;s.textContent=p.title;tbox.append(s);return s}const i=new Image();i.alt='';i.decoding='async';i.className='bt bt-'+p.slug;if(TITLES[p.slug])i.dataset.src='/media/titles/'+p.slug+'.webp';tbox.append(i);return i});
+home.append(tbox);
+const wakeTitle=k=>{const i=bigs[(k+bigs.length)%bigs.length];if(i&&i.dataset.src&&!i.src)i.src=i.dataset.src};
 const quiet=matchMedia('(prefers-reduced-motion: reduce)');
 const mark=document.createElement('div');
 mark.className='reticle';mark.setAttribute('aria-hidden','true');
@@ -116,6 +123,9 @@ function cue(i){
  const p=FEAT[i];
  layers.forEach((l,k)=>l.classList.toggle('on',k===i));
  rows.forEach((a,k)=>a.classList.toggle('on',k===i));
+ document.body.dataset.cue=p.slug;
+ wakeTitle(i);setTimeout(()=>{wakeTitle(i+1);wakeTitle(i-1)},400);
+ bigs.forEach((b,k)=>b.classList.toggle('on',k===i));
  meta.href=hrefOf(p);
  meta.textContent=p.runtime?'Short film  /  '+p.runtime:p.client==='Personal'?'Personal  /  3D':i===4?'Jacquemus × Apple':p.client;
  meta.setAttribute('aria-label','Open '+p.title);
@@ -150,7 +160,7 @@ let dx=0,dy=0;
 home.addEventListener('pointermove',e=>{
  if(quiet.matches||e.pointerType!=='mouse')return;
  dx=(.5-e.clientX/innerWidth)*1.2;dy=(.5-e.clientY/innerHeight)*1.2;
- bg.style.setProperty('--px',dx+'%');bg.style.setProperty('--py',dy+'%');
+ tbox.style.setProperty('--tx',(-dx*9)+'px');tbox.style.setProperty('--ty',(-dy*9)+'px');bg.style.setProperty('--px',dx+'%');bg.style.setProperty('--py',dy+'%');
 });
 addEventListener('keydown',e=>{
  if(home.hidden||ctOn||!pl.hidden||e.ctrlKey||e.altKey||e.metaKey||document.documentElement.matches('.flying,.devouring,.crawling'))return;
@@ -159,6 +169,13 @@ addEventListener('keydown',e=>{
  e.preventDefault();document.activeElement?.blur();choose((cueI+rows.length+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1))%rows.length)
  }else if(e.key==='Enter'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();rows[cueI].click()}
 });
+// the wheel turns through the films, one per flick
+let wheelT=0,wheelSum=0;
+home.addEventListener('wheel',e=>{
+ e.preventDefault();const now=performance.now();if(now-wheelT<620)return;
+ wheelSum+=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(wheelSum)<24)return;
+ const d=wheelSum>0?1:-1;wheelSum=0;wheelT=now;choose((cueI+d+rows.length)%rows.length);
+},{passive:false});
 let finger=null;
 home.addEventListener('touchstart',e=>{
  if(e.touches.length!==1||e.target.closest('button,.optics,.arch')){finger=null;return}
@@ -250,7 +267,7 @@ function renderProject(p) {
   const isShort=p.kind==="Short film";
   const art=gal||p.slug==='jacquemus',fashion=['jacquemus','la-croisiere'].includes(p.slug);
   const head = art ? `<header class="pj-h"><h1>${esc(p.title)}</h1>${p.slug==='summer-of-sport'?'<div class="f">Apple · iPad</div>':''}${!fashion&&p.blurb?`<p class="lead">${esc(p.blurb)}</p>`:''}</header>` : `<header class="pj-h"><h1>${esc(p.title)}</h1>
-    ${p.kind === "Short film" ? `<div class="f"><span class="dim">Short film</span><span>${[p.year, p.runtime].filter(Boolean).map(esc).join(" · ")}</span></div>` : p.client && p.client !== "Personal" ? `<div class="f"><span class="dim">Client</span><span>${esc(p.client)}</span></div>` : "<div></div>"}
+    ${p.kind === "Short film" ? `<div class="f"><span class="dim">Short film</span><span>${[p.year, p.runtime].filter(Boolean).map(esc).join(" · ")}</span>${p.credit?`<span class="cr">${esc(p.credit)}</span>`:""}</div>` : p.client && p.client !== "Personal" ? `<div class="f"><span class="dim">Client</span><span>${esc(p.client)}</span></div>` : "<div></div>"}
     <p>${esc(p.blurb || "")}</p></header>`;
   let body;
   if(art)body=plates(p);else {
@@ -275,6 +292,7 @@ function renderProject(p) {
   const nxt = `<footer class="nx"><a href="${hrefOf(nx)}" aria-label="Next: ${esc(nx.title)}"><span>Next</span><i aria-hidden="true">→</i></a></footer>`;
   view.innerHTML = `<article class="pj${art ? " portfolio"+(fashion?" fashion":"") : ""}${isShort ? " screening":""}" data-slug="${p.slug}">${head}${body}${nxt}</article>`;
   if(isShort){const film=$('.screening',view);film.querySelector('.nx').before($('.pj-h p',film));}
+  document.body.dataset.p = p.slug;
   view.scrollTop = 0; justify(); wire(p); installPrints(p); settle(view); where(p);
   document.title = `${p.title} — Stefan Foster`;
 }

@@ -5,7 +5,7 @@
 export const PROJECTS = [
   // ---------- the selection: what the index shows, in this order (see INDEX in site.js) ----------
   {
-    slug: "read", title: "Read", client: "Short film", kind: "Short film", media: "ai-experiments", year: 2026,
+    slug: "read", credit: "Written, directed and edited by Stefan Foster", title: "Read", client: "Short film", kind: "Short film", media: "ai-experiments", year: 2026,
     blurb: "A short film about waiting for a reply.",
     items: [
       { file: "read.mov" },
@@ -19,7 +19,7 @@ export const PROJECTS = [
     ],
   },
   {
-    slug: "avatar", title: "Avatar", client: "Short film", kind: "Short film", media: "ai-experiments", year: 2026,
+    slug: "avatar", credit: "Written, directed and edited by Stefan Foster", title: "Avatar", client: "Short film", kind: "Short film", media: "ai-experiments", year: 2026,
     blurb: "An overworked salaryman escapes his life with an avatar that’s nothing like him.",
     items: [
       { file: "avatar.mov" },
@@ -34,7 +34,7 @@ export const PROJECTS = [
     ],
   },
   {
-    slug: "tough-love", title: "Tough Love", client: "Short film", kind: "Short film", media: "ai-experiments", year: 2026,
+    slug: "tough-love", credit: "Written, directed and edited by Stefan Foster", title: "Tough Love", client: "Short film", kind: "Short film", media: "ai-experiments", year: 2026,
     blurb: "Toxic love can be the deepest form of love.",
     items: [
       { file: "tough-love.mov" },
@@ -196,7 +196,7 @@ export const PROJECTS = [
   },
   {
     slug: "summer-of-sport", title: "Summer of Sport", client: "Apple", kind: "iPad, out of home", layout: "gallery-2",
-    blurb: "23 illustrations drawn on iPad, across 1200 sites in Paris and Marseille.",
+    blurb: "I came up with and drew 23 billboards on iPad, which ran across 1200 sites in Paris and Marseille. Illustrator Simon Landrein then redrew them in his style.",
     items: [
       { file: "hf_20260315_124256_821de3fd-7883-444a-a46e-fa7f0a94c083.jpg" },
       { file: "image-copy-copy.jpg" },
