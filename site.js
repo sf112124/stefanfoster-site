@@ -99,73 +99,13 @@ home.append(mark);
 const meta=document.createElement('a');meta.className='optics';home.append(meta);
 
 let cueI=-1,still=quiet.matches;
-// ---------- titles swell as you come near them ----------
-// how close the pointer is sets the size: full on a title's centre, nothing exactly halfway between two.
-// distance is measured on the list at rest, and the list opens up around the pointer, so nothing slides out from under it
-const T=rows.map(a=>({a,el:$('.mk img',a),w:0,h:0,big:1,p:0,v:0,q:0,u:0,base:0}));
-const arch=$('.ar',list),SWELL=1.95;
-const P={on:0,x:0,y:0,sy:0,vy:0,sx:0,vx:0,free:true};      // the pointer, and a slightly heavier version of it that the list follows
-let raf=0,last=0,placed=false;
-function measure(){
- if(home.hidden)return;
- T.forEach(o=>{
-  if(!o.el?.naturalWidth)return;
-  o.h=o.el.parentElement.offsetHeight;o.w=o.h*o.el.naturalWidth/o.el.naturalHeight;
-  o.big=Math.min(SWELL,innerWidth*.88/o.w);
-  o.el.style.width=o.w*o.big+'px';o.el.style.height=o.h*o.big+'px';
-  o.a.style.width=o.w+70+'px';o.base=o.a.parentElement.offsetTop+o.a.offsetHeight/2;
- });
+// nothing moves: the frame sits on the title you're on, the other names fall back, its film comes up
+function aim(){
+ if(home.hidden||cueI<0)return;
+ const b=$('.t',rows[cueI]).getBoundingClientRect(),w=Math.round(b.width)+30,h=Math.round(b.height)+16;
+ Object.assign(mark.style,{left:Math.round((innerWidth-w)/2)+'px',width:w+'px',top:Math.round(b.top+(b.height-h)/2)+'px',height:h+'px'});
 }
-const room=o=>o.h*(o.big-1)/2*.94;        // how much space it needs at full size, each way
-const nearest=y=>{let b=0;T.forEach((o,k)=>{if(Math.abs(y-o.base)<Math.abs(y-T[b].base))b=k});return b};
-function closeness(k,y){                  // 1 on the centre, easing to 0 at the halfway line
- const o=T[k],d=y-o.base,n=T[k+(d<0?-1:1)],half=n?Math.abs(n.base-o.base)/2:64,t=Math.min(1,Math.abs(d)/half);
- return .5+.5*Math.cos(Math.PI*t);
-}
-function sideways(x){                     // and it fades the further you are off to the side
- const o=T[nearest(P.y)],t=Math.max(0,Math.min(1,(Math.abs(x)-o.w*.5)/280));return 1-t*t*(3-2*t);
-}
-function point(x,y,on){if(P.on<.01&&on>0&&T.every(o=>o.p<.02)){P.sy=y;P.vy=0;P.sx=x;P.vx=0}P.x=x;P.y=y;P.on=on;kick()}
-function open(i){if(i<0){P.on=0;kick()}else if(T[i]?.base)point(0,T[i].base,1)}
-function aim(){measure();kick()}
-function kick(){if(!raf&&!home.hidden){last=performance.now();raf=requestAnimationFrame(tick)}}
-function tick(now){
- raf=0;if(home.hidden)return;
- const dt=Math.min(.04,(now-last)/1000),snap=quiet.matches||!placed;last=now;let busy=false;
- const n=Math.max(1,Math.ceil(dt/.004)),h=dt/n;
- for(let s=0;s<n;s++){
-  P.vy+=((P.y-P.sy)*620-P.vy*46)*h;P.sy+=P.vy*h;
-  P.vx+=((P.x-P.sx)*90-P.vx*17)*h;P.sx+=P.vx*h;
-  const side=P.on*(P.on?sideways(P.x):0);
-  T.forEach((o,k)=>{
-   const to=o.base?closeness(k,P.sy)*side:0,qt=k===cueI?1:0;
-   if(snap){o.p=to;o.v=0;o.q=qt;o.u=0;return}
-   o.v+=((to-o.p)*170-o.v*18.5)*h;o.p+=o.v*h;              // a little mass: it carries past by a hair, then settles
-   o.u+=((qt-o.q)*150-o.u*24.5)*h;o.q+=o.u*h;
-  });
- }
- if(snap){P.sy=P.y;P.sx=P.x;P.vy=P.vx=0}
- if(Math.abs(P.y-P.sy)+Math.abs(P.x-P.sx)>.05||Math.abs(P.vy)+Math.abs(P.vx)>.5)busy=true;
- const G=T.map(o=>o.p*room(o));let sum=0,my=0,mw=0,mh=0,acc=0;
- const D=G.map(g=>{const d=2*acc+g;acc+=g;return d}),all=2*acc;
- // keep the point under the pointer still, and let everything open away from it
- let C=all/2;
- if(T[0].base){const y=P.sy,L=T.length-1;let k=0;while(k<L&&y>T[k+1].base)k++;
-  C=y<=T[0].base?D[0]:y>=T[L].base?D[L]:D[k]+(D[k+1]-D[k])*(y-T[k].base)/(T[k+1].base-T[k].base)}
- T.forEach((o,k)=>{
-  const y=D[k]-C,p=Math.max(-.05,o.p),x=Math.max(-10,Math.min(10,P.sx*.05))*p;
-  o.a.style.transform=`translate3d(0,${y.toFixed(2)}px,0)`;o.a.firstElementChild.style.opacity=p>.01?Math.max(0,.55*(1-p*1.6)).toFixed(3):'';
-  if(!o.el)return;
-  const s=1+(o.big-1)*p;
-  o.el.style.transform=`translate(-50%,-50%) translate3d(${x.toFixed(2)}px,0,0) scale(${(s/o.big).toFixed(4)})`;
-  o.el.parentElement.style.opacity=Math.min(1,.9+.1*Math.max(p,o.q)).toFixed(3);
-  if(o.base){sum+=o.q;my+=o.q*(o.base+y);mw+=o.q*(o.w*s+28+8*p);mh+=o.q*(o.h*s+16+12*p)}
-  if(Math.abs(o.v)>.003||Math.abs(o.u)>.003)busy=true;
- });
- arch.style.transform=`translate3d(0,${(all-C).toFixed(2)}px,0)`;
- if(sum>.01){const L=list.getBoundingClientRect(),w=mw/sum,hh=mh/sum;placed=true;Object.assign(mark.style,{left:((innerWidth-w)/2).toFixed(1)+'px',width:w.toFixed(1)+'px',top:(L.top+my/sum-hh/2).toFixed(1)+'px',height:hh.toFixed(1)+'px'})}
- if(busy)raf=requestAnimationFrame(tick);
-}
+let unfocus;const focus=on=>{clearTimeout(unfocus);if(on)home.classList.add('focus');else unfocus=setTimeout(()=>home.classList.remove('focus'),140)};   // a beat, so crossing between names doesn't flicker
 function preview(){
  layers.forEach((l,k)=>{
   const v=$('video',l);if(!v)return;
@@ -203,10 +143,9 @@ window.addEventListener('pointerup',release);window.addEventListener('pointercan
 document.addEventListener('visibilitychange',preview);
 quiet.onchange=()=>{still=quiet.matches;preview()};
 rows.forEach((a,i)=>{
- a.addEventListener('focus',()=>{choose(i);if(a.matches(':focus-visible'))open(i)});
- a.addEventListener('blur',()=>{if(T[i].base===P.y)open(-1)});
- // the click goes to the title you're on, even if the list is still settling under the pointer
- a.addEventListener('click',e=>{if(e.detail&&P.on&&i!==cueI&&matchMedia('(hover:hover)').matches){e.preventDefault();e.stopImmediatePropagation();rows[cueI].click();return}choose(i)});
+ a.addEventListener('focus',()=>{choose(i);if(a.matches(':focus-visible'))focus(true)});
+ a.addEventListener('blur',()=>{focus(false)});
+ a.addEventListener('click',()=>choose(i));
 });
 cue(document.referrer.startsWith(location.origin+'/benjamins')?INDEX.indexOf('les-benjamins'):0);document.fonts.ready.then(aim);$$('.mk img',list).forEach(i=>i.complete||i.addEventListener('load',aim,{once:true}));
 new ResizeObserver(aim).observe(list);
@@ -214,8 +153,7 @@ bg.onclick=()=>{if(!peeked)rows[cueI].click();peeked=false};
 let dx=0,dy=0;
 home.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch')return;
- if(T[0].base){const L=list.getBoundingClientRect(),x=e.clientX-innerWidth/2,y=e.clientY-L.top,near=y>T[0].base-90&&y<T[T.length-1].base+58;
-  if(near){P.y=y;const k=nearest(y);if(sideways(x)>.25&&k!==cueI)choose(k);point(x,y,1)}else if(P.on)open(-1)}
+ const r=e.target.closest?.('a[data-i]');if(r)choose(+r.dataset.i);focus(!!r);
  if(quiet.matches||e.pointerType!=='mouse')return;
  dx=(.5-e.clientX/innerWidth)*1.2;dy=(.5-e.clientY/innerHeight)*1.2;
  bg.style.setProperty('--px',dx+'%');bg.style.setProperty('--py',dy+'%');
@@ -224,7 +162,7 @@ addEventListener('keydown',e=>{
  if(home.hidden||ctOn||!pl.hidden||e.ctrlKey||e.altKey||e.metaKey||document.documentElement.matches('.flying,.devouring,.crawling'))return;
  if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();still=!still;preview();return}
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
- e.preventDefault();document.activeElement?.blur();choose((cueI+rows.length+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1))%rows.length);open(cueI)
+ e.preventDefault();document.activeElement?.blur();choose((cueI+rows.length+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1))%rows.length);focus(true)
  }else if(e.key==='Enter'&&!e.repeat&&!e.target.closest('button,a')){e.preventDefault();rows[cueI].click()}
 });
 let finger=null;
@@ -238,10 +176,10 @@ home.addEventListener('touchmove',e=>{
  if(Math.abs(delta)<12)return;
  if(e.cancelable)e.preventDefault();
  const step=Math.round(delta/Math.max(42,rows[0].offsetHeight));
- choose(((finger.i+step)%rows.length+rows.length)%rows.length);open(cueI);
+ choose(((finger.i+step)%rows.length+rows.length)%rows.length);focus(true);
 },{passive:false});
-home.addEventListener('touchend',()=>{finger=null;open(-1)});home.addEventListener('touchcancel',()=>{finger=null;open(-1)});
-home.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')open(-1)});document.addEventListener('mouseleave',()=>open(-1));
+home.addEventListener('touchend',()=>{finger=null;focus(false)});home.addEventListener('touchcancel',()=>{finger=null;focus(false)});
+home.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')focus(false)});document.addEventListener('mouseleave',()=>focus(false));
 
 let fromFrame;
 function transitionStart(p){
