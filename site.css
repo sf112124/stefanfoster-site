@@ -766,3 +766,6 @@ body:has(.portfolio) .top{height:clamp(78px,10svh,124px);padding-block:0}
 /* the titles stay still and fully lit; only the frame moves, and it snaps */
 #home .list a[data-i] .t,#home .list a.on .t{opacity:1;transition:none}
 #home .reticle{transition:opacity .2s,top .13s cubic-bezier(.16,1,.3,1),left .13s cubic-bezier(.16,1,.3,1),width .13s cubic-bezier(.16,1,.3,1),height .13s cubic-bezier(.16,1,.3,1)}
+
+/* experiment: every index title in white */
+#home .list .mk img{filter:brightness(0) invert(1)}
