@@ -86,8 +86,8 @@ const layers = FEAT.map((p) => {
   bg.appendChild(d); return d;
 });
 // real title treatments, small, in the list; anything without one yet is set in plain type
-const MARK = { read: 1, avatar: 1, "tough-love": 1, "les-benjamins": 1, jacquemus: 1 };
-list.innerHTML = `${FEAT.map((p, i) => `<li><a href="${hrefOf(p)}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t${MARK[p.slug]?" mk mk-"+p.slug:""}">${MARK[p.slug]?`<img class="in" src="/media/titles/s-${p.slug}.webp" alt="${esc(p.title)}">`:esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")}<li class="ar"><a href="/archive" class="arch">Archive</a></li>`;
+const MARK = { read: 1, avatar: 1, "tough-love": 1, "les-benjamins": 1, jacquemus: 1, "summer-of-sport": 1, "3d-explorations": 1 };
+list.innerHTML = `${FEAT.map((p, i) => `<li><a href="${hrefOf(p)}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t${MARK[p.slug]?" mk mk-"+p.slug:""}">${MARK[p.slug]?`<img class="in" src="/media/titles/s-${p.slug === "avatar" ? "avatar-red" : p.slug}.webp" alt="${esc(p.title)}">`:esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")}<li class="ar"><a href="/archive" class="arch">Archive</a></li>`;
 const rows=$$('a[data-i]',list);
 const quiet=matchMedia('(prefers-reduced-motion: reduce)');
 const mark=document.createElement('div');

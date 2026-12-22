@@ -731,7 +731,7 @@ body:has(.portfolio) .top{height:clamp(78px,10svh,124px);padding-block:0}
 }
 
 /* index: the real title treatments, small, sized by eye so they weigh the same */
-#home .list a .mk{display:flex;align-items:center;justify-content:center;height:var(--h);margin:0;opacity:.9}
+#home .list a .mk{display:flex;align-items:center;justify-content:center;height:var(--h);margin:0;opacity:1}
 #home .list a .mk img{display:block;height:100%;width:auto;opacity:1}
 #home .list a.on .mk{opacity:1}
 #home .list{--u:clamp(13px,1.05vw,17px);gap:clamp(2px,.5svh,6px)}
@@ -740,6 +740,10 @@ body:has(.portfolio) .top{height:clamp(78px,10svh,124px);padding-block:0}
 .mk-tough-love{--h:calc(var(--u)*2.6)}
 .mk-les-benjamins{--h:calc(var(--u)*1)}
 .mk-jacquemus{--h:calc(var(--u)*1.2)}
+.mk-summer-of-sport{--h:calc(var(--u)*1.35)}
+.mk-3d-explorations{--h:calc(var(--u)*3)}
+.mk-3d-explorations img{filter:brightness(1.35) contrast(1.08) drop-shadow(0 0 7px #000b) drop-shadow(0 1px 1px #0009)}
+#home .list a[data-i]:has(.mk-3d-explorations){height:calc(var(--u)*3 + 18px)}
 #home .list a[data-i]{display:flex;align-items:center;justify-content:center;height:clamp(38px,5.6svh,60px)}
 #home .list a[data-i]:has(.mk-read){height:calc(var(--u)*3.2 + 26px)}
 #home .list a[data-i]:has(.mk-tough-love){height:calc(var(--u)*2.6 + 18px)}
