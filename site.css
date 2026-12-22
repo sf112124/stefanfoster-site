@@ -771,3 +771,6 @@ body:has(.portfolio) .top{height:clamp(78px,10svh,124px);padding-block:0}
 
 /* experiment: every index title in white */
 #home .list .mk img{filter:brightness(0) invert(1)}
+
+/* centre the seven titles on their own; archive just hangs underneath */
+#home .list li.ar{position:absolute;top:100%;left:0;right:0;margin:0;padding-top:clamp(14px,3svh,30px);display:flex;justify-content:center}
