@@ -85,11 +85,11 @@ const layers = FEAT.map((p) => {
   d.innerHTML = p.cover?.v ? `<video muted loop playsinline preload="none" poster="${p.cover.i}" data-src="${p.cover.v}"></video>` : `<img src="${p.cover?.i || ""}" alt="" loading="lazy">`;
   bg.appendChild(d); return d;
 });
-const markSrc = (p) => `/media/titles/s-${p.slug === "avatar" ? "avatar-red" : p.slug}.webp`;
+const markSrc = (p) => `/media/titles/b-${p.slug}.webp`;
 const h1Of = (p) => MARK[p.slug] ? `<h1 class="mk mk-${p.slug}"><img class="in" src="${markSrc(p)}" alt="${esc(p.title)}"></h1>` : `<h1>${esc(p.title)}</h1>`;
 // real title treatments, small, in the list and on each project page; anything without one yet is set in plain type
 const MARK = { read: 1, avatar: 1, "tough-love": 1, "les-benjamins": 1, jacquemus: 1, "summer-of-sport": 1, "3d-explorations": 1 };
-list.innerHTML = `${FEAT.map((p, i) => `<li><a href="${hrefOf(p)}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t${MARK[p.slug]?" mk mk-"+p.slug:""}">${MARK[p.slug]?`<img class="in" src="/media/titles/s-${p.slug === "avatar" ? "avatar-red" : p.slug}.webp" alt="${esc(p.title)}">`:esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")}<li class="ar"><a href="/archive" class="arch">Archive</a></li>`;
+list.innerHTML = `${FEAT.map((p, i) => `<li><a href="${hrefOf(p)}" data-i="${i}"><span class="n">${pad(i + 1)}</span><span class="t${MARK[p.slug]?" mk mk-"+p.slug:""}">${MARK[p.slug]?`<img class="in" src="${markSrc(p)}" alt="${esc(p.title)}">`:esc(p.title)}</span>${(p.client || "Personal").toLowerCase() === p.title.toLowerCase() ? "" : `<span class="k">${esc(p.client || "Personal")}</span>`}</a></li>`).join("")}<li class="ar"><a href="/archive" class="arch">Archive</a></li>`;
 const rows=$$('a[data-i]',list);
 const quiet=matchMedia('(prefers-reduced-motion: reduce)');
 const mark=document.createElement('div');
@@ -99,12 +99,93 @@ home.append(mark);
 const meta=document.createElement('a');meta.className='optics';home.append(meta);
 
 let cueI=-1,still=quiet.matches;
-function aim(){
- if(home.hidden||cueI<0)return;
- const b=$('.t',rows[cueI]).getBoundingClientRect();
- const h=Math.min(Math.round(b.height)+14,rows[cueI].offsetHeight-4);
- const w=Math.round(b.width)+29;
- Object.assign(mark.style,{left:Math.round((innerWidth-w)/2)+'px',width:w+'px',top:Math.round(b.top+(b.height-h)/2)+'px',height:h+'px'});
+// ---------- the title you're on grows, each with its own weight ----------
+// every title is a small spring system; the others get pushed aside by it
+const FEEL={
+ read:{k:95,c:11,swing:1},                 // a heavy necklace: swings, slowly settles
+ avatar:{k:520,c:30,shove:1},              // slams in and knocks the rest out of the way
+ "tough-love":{k:300,c:15,barge:1},        // barges in on a tilt
+ jacquemus:{k:150,c:23,ky:420,cy:36},      // tall first, then wide, no fuss
+ "les-benjamins":{k:46,c:10,float:1},      // lifts off and hangs there
+ "summer-of-sport":{k:240,c:19,ball:1},    // bounces
+ "3d-explorations":{k:80,c:8,goo:1}        // liquid metal
+};
+const T=rows.map((a,i)=>({a,el:$('.mk img',a),slug:FEAT[i].slug,f:FEEL[FEAT[i].slug]||{k:200,c:22},w:0,h:0,big:1,sx:1,sy:1,vx:0,vy:0,y:0,yv:0,r:0,rv:0,q:0,qv:0,g:0,gv:0,lift:0,lv:0,t:0}));
+const arch=$('.ar',list),AR={y:0,yv:0};
+const M={x:0,y:0,w:0,h:0,vx:0,vy:0,vw:0,vh:0,set:false};
+let raf=0,last=0,jolt=0,joltV=0,mvx=0,lastX=null;
+function measure(){
+ if(home.hidden)return;
+ const maxW=Math.min(innerWidth*(innerWidth<821?.84:.46),660),maxH=Math.min(innerHeight*.175,150);
+ T.forEach(o=>{
+  if(!o.el?.naturalWidth)return;
+  o.h=o.el.parentElement.offsetHeight;o.w=o.h*o.el.naturalWidth/o.el.naturalHeight;
+  o.big=Math.max(1.6,Math.min(maxW/o.w,maxH/o.h));
+  o.el.style.width=o.w*o.big+'px';o.el.style.height=o.h*o.big+'px';
+  o.a.style.width=o.w+70+'px';o.base=o.a.parentElement.offsetTop+o.a.offsetHeight/2;o.rh=o.a.offsetHeight;
+ });
+}
+const grow=o=>o.h*(o.big-1)/2;            // how far it pushes its neighbours, each way
+const shiftOf=k=>k===cueI||cueI<0?0:(k<cueI?-1:1)*grow(T[cueI]);
+function aim(){measure();kick()}
+function kick(){if(!raf&&!home.hidden){last=performance.now();raf=requestAnimationFrame(tick)}}
+function arrive(i,from){
+ const o=T[i],d=from<i?1:-1;o.t=0;
+ if(quiet.matches)return;
+ if(o.f.swing)o.rv+=d*46;
+ if(o.f.barge){o.r=-9*d;o.gv+=d*260}
+ if(o.f.ball){o.lv=-560;o.qv-=3}
+ if(o.f.goo){o.qv+=4.6;o.gv+=d*110}
+ if(o.f.float)o.lift=grow(o)*.9;
+ if(o.f.shove){joltV=170;T.forEach((n,k)=>{if(k!==i)n.yv+=(k<i?-1:1)*900/(1+Math.abs(k-i)*.55)});AR.yv+=260}
+}
+function tick(now){
+ raf=0;if(home.hidden)return;
+ let dt=Math.min(.034,(now-last)/1000);last=now;let busy=false;
+ const steps=Math.max(1,Math.ceil(dt/.006)),h=dt/steps,still0=quiet.matches;
+ for(let n=0;n<steps;n++){
+  T.forEach((o,k)=>{
+   const on=k===cueI,f=o.f,to=on?o.big:.94,K=on?f.k:230,C=on?f.c:27,ty=shiftOf(k);
+   if(still0){o.sx=o.sy=to;o.y=ty;o.r=o.q=o.g=o.lift=0;return}
+   o.vx+=((to-o.sx)*K-o.vx*C)*h;o.sx+=o.vx*h;
+   o.vy+=((to-o.sy)*(on&&f.ky||K)-o.vy*(on&&f.cy||C))*h;o.sy+=o.vy*h;
+   o.yv+=((ty-o.y)*260-o.yv*25)*h;o.y+=o.yv*h;
+   // swing, squash, shear: loose while it has the floor, quickly quiet after
+   const l=on?1:4;
+   o.rv+=(-o.r*(f.swing?30:190)-o.rv*(f.swing?2.1:13)*l)*h;if(on&&f.swing)o.rv+=mvx*.05*h;o.r+=o.rv*h;
+   o.qv+=(-o.q*(f.goo?150:420)-o.qv*(f.goo?3.6:13)*l)*h;o.q+=o.qv*h;
+   o.gv+=(-o.g*(f.goo?95:260)-o.gv*(f.goo?3.4:15)*l)*h;if(on&&f.goo)o.gv+=mvx*.11*h;o.g+=o.gv*h;
+   if(f.ball&&on){o.lv+=2900*h;o.lift+=o.lv*h;if(o.lift>0){o.lift=0;if(o.lv>90){o.qv+=o.lv*.011;o.lv*=-.52}else o.lv=0}}
+   else{o.lv+=(-o.lift*(f.float?22:200)-o.lv*(f.float?6:24))*h;o.lift+=o.lv*h}
+   if(on)o.t+=h;
+  });
+  const at=cueI<0?0:grow(T[cueI]);AR.yv+=((at-AR.y)*260-AR.yv*25)*h;AR.y+=AR.yv*h;
+  joltV+=(-jolt*900-joltV*26)*h;jolt+=joltV*h;mvx*=Math.exp(-7*h);
+  const o=T[cueI];
+  if(o?.base){const tw=o.w*o.big+30,th=o.h*o.big+26,cy=o.base;
+   if(!M.set||still0){Object.assign(M,{y:cy,w:tw,h:th,vy:0,vw:0,vh:0,set:true})}
+   else{M.vy+=((cy-M.y)*240-M.vy*27)*h;M.y+=M.vy*h;M.vw+=((tw-M.w)*200-M.vw*25)*h;M.w+=M.vw*h;M.vh+=((th-M.h)*200-M.vh*25)*h;M.h+=M.vh*h}}
+ }
+ T.forEach((o,k)=>{
+  const on=k===cueI,f=o.f;let bob=0,tilt=0;
+  if(on&&f.float&&!still0){const e=Math.min(1,o.t/1.4);bob=Math.sin(o.t*1.5)*5*e;tilt=Math.sin(o.t*1.05)*.9*e;busy=true}
+  o.a.style.transform=`translate3d(0,${o.y.toFixed(2)}px,0)`;
+  if(o.el){const sx=o.sx/o.big*(1+o.q),sy=o.sy/o.big*(1-o.q),pv=f.swing?o.h*o.sy*.62:0;   // the necklace hangs from a point above itself
+   o.el.style.transform=`translate(-50%,-50%) translate3d(0,${(o.lift+bob).toFixed(2)}px,0) translateY(${(-pv).toFixed(1)}px) rotate(${(o.r+tilt).toFixed(3)}deg) translateY(${pv.toFixed(1)}px) skewX(${(-o.g*.45).toFixed(3)}deg) scale(${Math.max(.01,sx).toFixed(4)},${Math.max(.01,sy).toFixed(4)})`}
+  if(Math.abs(o.vx)+Math.abs(o.vy)>.004||Math.abs(o.yv)>.4||Math.abs(o.rv)+Math.abs(o.gv)>.06||Math.abs(o.qv)>.003||Math.abs(o.lv)>.6)busy=true;
+ });
+ arch.style.transform=`translate3d(0,${AR.y.toFixed(2)}px,0)`;
+ bg.style.transform=Math.abs(jolt)>.03?`translate3d(0,${jolt.toFixed(2)}px,0)`:'';
+ if(M.set){const L=list.getBoundingClientRect();Object.assign(mark.style,{left:(innerWidth-M.w)/2+'px',width:M.w+'px',top:L.top+M.y-M.h/2+'px',height:M.h+'px'})}
+ if(Math.abs(M.vy)+Math.abs(M.vw)+Math.abs(M.vh)>.6||Math.abs(joltV)>.5||Math.abs(AR.yv)>.4)busy=true;
+ if(busy)raf=requestAnimationFrame(tick);
+}
+// which title the pointer is on, worked out from where they'll settle, so nothing flickers mid-move
+function under(x,y){
+ const L=list.getBoundingClientRect();
+ for(let k=0;k<T.length;k++){const o=T[k];if(!o.base)continue;const on=k===cueI,hh=on?o.rh/2+grow(o):o.rh/2+2,hw=on?o.w*o.big/2+30:Math.max(o.w/2+40,130);
+  if(Math.abs(y-(L.top+o.base+shiftOf(k)))<=hh&&Math.abs(x-innerWidth/2)<=hw)return k}
+ return -1;
 }
 function preview(){
  layers.forEach((l,k)=>{
@@ -116,7 +197,7 @@ function preview(){
 }
 function cue(i){
  if(i===cueI)return;
- cueI=i;
+ const from=cueI;cueI=i;if(from>=0)arrive(i,from);
  const p=FEAT[i];
  layers.forEach((l,k)=>l.classList.toggle('on',k===i));
  rows.forEach((a,k)=>a.classList.toggle('on',k===i));
@@ -143,7 +224,6 @@ window.addEventListener('pointerup',release);window.addEventListener('pointercan
 document.addEventListener('visibilitychange',preview);
 quiet.onchange=()=>{still=quiet.matches;preview()};
 rows.forEach((a,i)=>{
- a.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')choose(i)});
  a.addEventListener('focus',()=>choose(i));
  a.addEventListener('click',()=>choose(i));
 });
@@ -152,6 +232,9 @@ new ResizeObserver(aim).observe(list);
 bg.onclick=()=>{if(!peeked)rows[cueI].click();peeked=false};
 let dx=0,dy=0;
 home.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch')return;
+ if(lastX!==null)mvx=Math.max(-900,Math.min(900,mvx+(e.clientX-lastX)*9));lastX=e.clientX;
+ const k=under(e.clientX,e.clientY);if(k>=0&&k!==cueI)choose(k);else if(k>=0)kick();
  if(quiet.matches||e.pointerType!=='mouse')return;
  dx=(.5-e.clientX/innerWidth)*1.2;dy=(.5-e.clientY/innerHeight)*1.2;
  bg.style.setProperty('--px',dx+'%');bg.style.setProperty('--py',dy+'%');

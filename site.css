@@ -732,7 +732,15 @@ body:has(.portfolio) .top{height:clamp(78px,10svh,124px);padding-block:0}
 
 /* index: the real title treatments, small, sized by eye so they weigh the same */
 #home .list a .mk{display:flex;align-items:center;justify-content:center;height:var(--h);margin:0;opacity:1}
-#home .list a .mk img{display:block;height:100%;width:auto;opacity:1}
+#home .list a .mk{position:relative;width:100%;transform:none}
+#home .list a .mk img{position:absolute;left:50%;top:50%;height:100%;width:auto;max-width:none;opacity:1;transform:translate(-50%,-50%)}
+#home .list a[data-i]{position:relative;padding:0}
+#home .list a.on{z-index:3}
+#home .list a .mk{transition:opacity .3s}
+#home .list a:not(.on) .mk{opacity:.8}
+#home .list a .n{transition:opacity .2s}
+#home .list a.on .n{opacity:0}
+#home .reticle{transition:opacity .23s}
 #home .list a.on .mk{opacity:1}
 #home .list{--u:clamp(13px,1.05vw,17px);gap:clamp(2px,.5svh,6px)}
 .mk-read{--h:calc(var(--u)*3.2)}
