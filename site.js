@@ -20,7 +20,7 @@ const sound = new Sound();
 
 // ---------- the work, resolved to files ----------
 // the index: six pieces of work, films first, then commissions. Everything else stays reachable by its own link.
-const INDEX = ["read", "avatar", "tough-love", "jacquemus", "les-benjamins", "summer-of-sport", "3d-explorations"];
+const INDEX = ["read", "avatar", "tough-love", "les-benjamins", "jacquemus", "summer-of-sport", "3d-explorations"];
 const ORDER = [...INDEX, "archive", "relax", "coca-cola", "gumtree", "ai-experiments", "la-croisiere"];
 const LIST = [...PROJECTS].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99));
 // full-quality loops made for the index background
