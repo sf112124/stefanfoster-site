@@ -91,7 +91,7 @@ const rows=$$('a[data-i]',list);
 const TITLES={read:1,avatar:1,"tough-love":1,"les-benjamins":1,jacquemus:1};
 document.body.classList.add('titled');
 const tbox=document.createElement('div');tbox.className='bigt';tbox.setAttribute('aria-hidden','true');
-const bigs=FEAT.map(p=>{if(!TITLES[p.slug]){const s=document.createElement('span');s.className='bt btx btx-'+p.slug;s.textContent=p.title;tbox.append(s);return s}const i=new Image();i.alt='';i.decoding='async';i.className='bt bt-'+p.slug;if(TITLES[p.slug])i.dataset.src='/media/titles/'+p.slug+'.webp';tbox.append(i);return i});
+const bigs=FEAT.map(p=>{if(!TITLES[p.slug]){const s=document.createElement('span');s.className='bt btx btx-'+p.slug;s.textContent=p.title;tbox.append(s);return s}const i=new Image();i.alt='';i.decoding='async';i.className='bt bt-'+p.slug;if(TITLES[p.slug])i.dataset.src='/media/titles/'+(p.slug==='jacquemus'?'jacquemus-logo':p.slug)+'.webp';tbox.append(i);return i});
 home.append(tbox);
 const wakeTitle=k=>{const i=bigs[(k+bigs.length)%bigs.length];if(i&&i.dataset.src&&!i.src)i.src=i.dataset.src};
 const quiet=matchMedia('(prefers-reduced-motion: reduce)');
