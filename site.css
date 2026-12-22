@@ -757,6 +757,7 @@ body:has(.portfolio) .top{height:clamp(78px,10svh,124px);padding-block:0}
 @media(min-width:821px){.pj .pj-h h1.mk-read{--h:calc(var(--u)*2.5)}}
 
 /* index: brighter films, with a soft pool of shade behind the list only */
+#home .layer:nth-child(2),#home .layer:nth-child(3){--lit:.92}   /* avatar, tough love: dark films, so let them up */
 #home .layer:nth-child(6){--lit:.62}   /* summer of sport: white billboard */
 #home .layer:nth-child(7){--lit:.6}    /* 3d: cream paper */
 #home::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse min(44vw,680px) 62svh at 50% 50%,#00000070,#0000004a 45%,#0000 100%),linear-gradient(#0005,#0000 16%,#0000 84%,#0005);transition:opacity .3s}
